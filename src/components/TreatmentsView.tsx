@@ -30,8 +30,9 @@ export function TreatmentsView({
 }: TreatmentsViewProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
 
+  const eligibleTreatments = treatments.filter((t) => t.price >= 50000);
   const visible =
-    filter === 'all' ? treatments : treatments.filter((t) => t.category === filter);
+    filter === 'all' ? eligibleTreatments : eligibleTreatments.filter((t) => t.category === filter);
 
   return (
     <div className="editorial-fade-in max-w-7xl mx-auto px-6 sm:px-8 py-14 lg:py-20">
@@ -44,8 +45,8 @@ export function TreatmentsView({
             Pilihan Perawatan Wajah, Relaksasi &amp; Nail Art
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#4B2B1E]/75 leading-relaxed">
-            Seluruh layanan berlabel <span className="font-medium">Harga DEMO</span> menggunakan
-            nominal contoh sampai daftar harga satuan resmi dikonfirmasi pemilik.
+            Seluruh layanan dan paket tersedia mulai Rp50.000 ke atas; promo unggulan di Beranda
+            khusus pilihan Rp75.000 ke atas.
           </p>
         </div>
 

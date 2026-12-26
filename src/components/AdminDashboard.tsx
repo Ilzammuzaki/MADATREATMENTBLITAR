@@ -4,7 +4,10 @@ import {
   Calendar,
   Check,
   Copy,
+  Eye,
+  EyeOff,
   Gift,
+  Home,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -81,6 +84,8 @@ const PRESET_IMAGES = [
   { label: 'Cleansing / Peeling', url: '/src/assets/images/treatment_cleansing_peeling_1798099509556.jpg' },
   { label: 'V Shape / Anti Aging', url: '/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg' },
   { label: 'Massage Kepala', url: '/src/assets/images/treatment_massage_kepala_1798099511496.jpg' },
+  { label: 'Nail Art Pink Satin', url: '/assets/aistudio/WhatsApp_Image_2026-12-26_at_14.40.21_b186ec8d.jpeg' },
+  { label: 'Burgundy Pedicure', url: '/assets/aistudio/WhatsApp_Image_2026-12-26_at_14.40.22_70169c7c.jpeg' },
 ];
 
 export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps) {
@@ -112,8 +117,10 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
   const [bookingStatusFilter, setBookingStatusFilter] = useState<'all' | BookingStatus>('all');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
 
-  // Treatment modal form
+  // Treatment modal form & filter
+  const [treatmentSubFilter, setTreatmentSubFilter] = useState<'all' | 'home' | 'promo' | 'package' | 'single'>('all');
   const [editingTreatment, setEditingTreatment] = useState<Partial<Treatment> | null>(null);
+  const [includesDraft, setIncludesDraft] = useState('');
   const [savingTreatment, setSavingTreatment] = useState(false);
 
   // Promoter modal form
@@ -252,26 +259,84 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
     }
   };
 
+  const openTreatmentEditor = (item: Partial<Treatment>) => {
+    setEditingTreatment(item);
+    setIncludesDraft((item.includes || []).join('\n'));
+  };
+
   const handleSaveTreatment = async (e: FormEvent) => {
     e.preventDefault();
     if (!token || !editingTreatment) return;
+    const price = Number(editingTreatment.price || 0);
+    if (!Number.isFinite(price) || price < 50000) {
+      showToast('Harga layanan minimal Rp50.000.');
+      return;
+    }
+    const parsedIncludes = includesDraft
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const shouldFeatureOnHome = Boolean(editingTreatment.featured) && price >= 75000;
+    const payload: Partial<Treatment> = {
+      ...editingTreatment,
+      price: Math.round(price),
+      includes: parsedIncludes,
+      featured: shouldFeatureOnHome,
+    };
+
     setSavingTreatment(true);
     try {
       if (editingTreatment.id) {
-        await updateTreatment(token, editingTreatment.id, editingTreatment);
-        showToast('Layanan berhasil diperbarui.');
+        await updateTreatment(token, editingTreatment.id, payload);
+        showToast(
+          editingTreatment.featured && price < 75000
+            ? 'Disimpan, namun belum tampil di Beranda (min. Rp75.000).'
+            : 'Layanan/promo berhasil diperbarui.'
+        );
       } else {
-        await createTreatment(token, editingTreatment);
-        showToast('Layanan baru berhasil ditambahkan.');
+        await createTreatment(token, payload);
+        showToast(
+          editingTreatment.featured && price < 75000
+            ? 'Ditambahkan, namun belum tampil di Beranda (min. Rp75.000).'
+            : 'Promo/layanan baru berhasil ditambahkan.'
+        );
       }
       const trt = await fetchAdminTreatments(token);
       setTreatments(trt.treatments);
       setEditingTreatment(null);
+      setIncludesDraft('');
       onCatalogMutated();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal menyimpan layanan.');
     } finally {
       setSavingTreatment(false);
+    }
+  };
+
+  const handleToggleHomeFeatured = async (item: Treatment) => {
+    if (!token) return;
+    const nextFeatured = !item.featured;
+    if (nextFeatured && item.price < 75000) {
+      showToast('Hanya promo/paket harga Rp75.000 ke atas yang dapat tampil di Beranda.');
+      return;
+    }
+    if (nextFeatured && !item.isActive) {
+      showToast('Aktifkan layanan terlebih dahulu di menu Edit agar tampil di Beranda.');
+      return;
+    }
+    try {
+      await updateTreatment(token, item.id, { featured: nextFeatured });
+      setTreatments((prev) =>
+        prev.map((t) => (t.id === item.id ? { ...t, featured: nextFeatured } : t))
+      );
+      onCatalogMutated();
+      showToast(
+        nextFeatured
+          ? `"${item.name}" sekarang tampil di Beranda.`
+          : `"${item.name}" disembunyikan dari Beranda.`
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Gagal mengubah status Beranda.');
     }
   };
 
@@ -924,285 +989,492 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
           )}
 
           {/* ================= TAB 3: TREATMENTS & PROMO ================= */}
-          {activeTab === 'treatments' && (
-            <div className="space-y-6 editorial-fade-in">
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="font-serif text-2xl font-medium">Kelola Katalog &amp; Promo</h2>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEditingTreatment({
-                      name: '',
-                      category: 'single',
-                      shortDesc: '',
-                      description: '',
-                      benefits: [],
-                      price: 35000,
-                      durationMinutes: 30,
-                      imageUrl: PRESET_IMAGES[0].url,
-                      isPromo: false,
-                      isDemoPrice: true,
-                      isActive: true,
-                      featured: false,
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full cursor-pointer whitespace-nowrap"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Tambah Layanan</span>
-                </button>
-              </div>
+          {activeTab === 'treatments' && (() => {
+            const liveHomeCount = treatments.filter(
+              (t) => t.isActive && t.featured && t.price >= 75000
+            ).length;
+            const visibleAdminTreatments = treatments.filter((t) => {
+              if (treatmentSubFilter === 'home') return t.isActive && t.featured && t.price >= 75000;
+              if (treatmentSubFilter === 'promo') return t.isPromo || t.category === 'promo';
+              if (treatmentSubFilter === 'package') return t.category === 'package';
+              if (treatmentSubFilter === 'single') return t.category === 'single';
+              return true;
+            });
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {treatments.map((t) => (
-                  <div
-                    key={t.id}
-                    className="bg-white rounded-2xl border border-[#4B2B1E]/10 overflow-hidden flex flex-col"
-                  >
-                    <div className="aspect-[16/10] bg-[#F4E1D1]">
-                      <SafeImage
-                        src={t.imageUrl}
-                        alt={t.name}
-                        className="w-full h-full object-cover"
-                        fallbackLabel={t.name}
-                      />
-                    </div>
-                    <div className="p-4 flex flex-col flex-1 gap-2">
-                      <div className="text-[11px] text-[#765546] flex items-center gap-1.5">
-                        <span className="capitalize">{t.category}</span>
-                        <span>·</span>
-                        <span>{t.durationMinutes} mnt</span>
-                        <span>·</span>
-                        <span>{t.isActive ? 'Aktif' : 'Nonaktif'}</span>
-                      </div>
-                      <h3 className="font-serif text-xl font-medium text-[#4B2B1E]">{t.name}</h3>
-                      <p className="font-mono text-sm font-semibold tabular-nums">
-                        {formatRupiah(t.price)}
-                      </p>
-                      <div className="mt-auto pt-3 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setEditingTreatment(t)}
-                          className="flex-1 py-2 text-xs font-semibold border border-[#4B2B1E]/20 rounded-xl hover:bg-[#FFF8F1] cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteTreatment(t.id, t.name)}
-                          className="p-2 text-[#B6382B] border border-[#B6382B]/25 rounded-xl hover:bg-[#FDF2F0] cursor-pointer"
-                          aria-label={`Hapus ${t.name}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
+            return (
+              <div className="space-y-6 editorial-fade-in">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-serif text-2xl font-medium">Kelola Katalog &amp; Promo Beranda</h2>
+                    <p className="text-xs text-[#765546] mt-0.5">
+                      Minimal harga katalog <span className="font-mono font-semibold">Rp50.000</span>.
+                      Saat ini{' '}
+                      <span className="font-mono font-semibold text-[#B6382B]">{liveHomeCount}</span>{' '}
+                      promo/paket tampil di Beranda (khusus harga ≥ Rp75.000).
+                    </p>
                   </div>
-                ))}
-              </div>
-
-              {editingTreatment && (
-                <div className="fixed inset-0 z-50 bg-[#2A1710]/60 backdrop-blur-sm flex items-center justify-center p-4">
-                  <form
-                    onSubmit={(e) => void handleSaveTreatment(e)}
-                    className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 sm:p-8 space-y-4"
-                  >
-                    <h3 className="font-serif text-2xl font-medium">
-                      {editingTreatment.id ? 'Edit Layanan' : 'Tambah Layanan Baru'}
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <label className="space-y-1 sm:col-span-2">
-                        <span className="font-semibold">Nama Layanan *</span>
-                        <input
-                          required
-                          value={editingTreatment.name || ''}
-                          onChange={(e) =>
-                            setEditingTreatment({ ...editingTreatment, name: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="font-semibold">Kategori</span>
-                        <select
-                          value={editingTreatment.category || 'single'}
-                          onChange={(e) =>
-                            setEditingTreatment({
-                              ...editingTreatment,
-                              category: e.target.value as TreatmentCategory,
-                            })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
-                        >
-                          <option value="single">Satuan</option>
-                          <option value="package">Paket</option>
-                          <option value="promo">Promo</option>
-                        </select>
-                      </label>
-                      <label className="space-y-1">
-                        <span className="font-semibold">Durasi (Menit)</span>
-                        <input
-                          type="number"
-                          min={5}
-                          value={editingTreatment.durationMinutes || 30}
-                          onChange={(e) =>
-                            setEditingTreatment({
-                              ...editingTreatment,
-                              durationMinutes: Number(e.target.value),
-                            })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl font-mono"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="font-semibold">Harga (Rp) *</span>
-                        <input
-                          type="number"
-                          min={0}
-                          required
-                          value={editingTreatment.price ?? 0}
-                          onChange={(e) =>
-                            setEditingTreatment({
-                              ...editingTreatment,
-                              price: Number(e.target.value),
-                            })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl font-mono"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="font-semibold">Harga Coret (Opsional)</span>
-                        <input
-                          type="number"
-                          min={0}
-                          value={editingTreatment.originalPrice ?? ''}
-                          onChange={(e) =>
-                            setEditingTreatment({
-                              ...editingTreatment,
-                              originalPrice: e.target.value ? Number(e.target.value) : null,
-                            })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl font-mono"
-                        />
-                      </label>
-                      <label className="space-y-1 sm:col-span-2">
-                        <span className="font-semibold">Ringkasan Singkat</span>
-                        <input
-                          value={editingTreatment.shortDesc || ''}
-                          onChange={(e) =>
-                            setEditingTreatment({ ...editingTreatment, shortDesc: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
-                        />
-                      </label>
-                      <label className="space-y-1 sm:col-span-2">
-                        <span className="font-semibold">Deskripsi Lengkap</span>
-                        <textarea
-                          rows={3}
-                          value={editingTreatment.description || ''}
-                          onChange={(e) =>
-                            setEditingTreatment({ ...editingTreatment, description: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
-                        />
-                      </label>
-                      <label className="space-y-1 sm:col-span-2">
-                        <span className="font-semibold">Label Promo (Opsional)</span>
-                        <input
-                          value={editingTreatment.promoLabel || ''}
-                          onChange={(e) =>
-                            setEditingTreatment({ ...editingTreatment, promoLabel: e.target.value })
-                          }
-                          placeholder="Contoh: Soft Opening · Hemat 50%"
-                          className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
-                        />
-                      </label>
-                      <div className="sm:col-span-2 space-y-2">
-                        <span className="font-semibold block">Foto Layanan</span>
-                        <div className="flex flex-wrap gap-2">
-                          {PRESET_IMAGES.map((img) => (
-                            <button
-                              key={img.url}
-                              type="button"
-                              onClick={() =>
-                                setEditingTreatment({ ...editingTreatment, imageUrl: img.url })
-                              }
-                              className={`px-3 py-1.5 rounded-lg border text-[11px] cursor-pointer ${
-                                editingTreatment.imageUrl === img.url
-                                  ? 'bg-[#4B2B1E] text-white border-[#4B2B1E]'
-                                  : 'bg-[#FAF7F4] border-[#4B2B1E]/15'
-                              }`}
-                            >
-                              {img.label}
-                            </button>
-                          ))}
-                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#B6382B]/40 text-[#B6382B] text-[11px] font-semibold cursor-pointer">
-                            <Upload className="w-3.5 h-3.5" />
-                            <span>Upload Foto</span>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              onChange={handleUploadImageFile}
-                              className="hidden"
-                            />
-                          </label>
-                        </div>
-                      </div>
-                      <label className="inline-flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(editingTreatment.isPromo)}
-                          onChange={(e) =>
-                            setEditingTreatment({ ...editingTreatment, isPromo: e.target.checked })
-                          }
-                        />
-                        <span>Tampilkan di Promo</span>
-                      </label>
-                      <label className="inline-flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(editingTreatment.isDemoPrice)}
-                          onChange={(e) =>
-                            setEditingTreatment({
-                              ...editingTreatment,
-                              isDemoPrice: e.target.checked,
-                            })
-                          }
-                        />
-                        <span>Tandai Harga DEMO</span>
-                      </label>
-                      <label className="inline-flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={editingTreatment.isActive !== false}
-                          onChange={(e) =>
-                            setEditingTreatment({ ...editingTreatment, isActive: e.target.checked })
-                          }
-                        />
-                        <span>Aktif di Katalog</span>
-                      </label>
-                    </div>
-                    <div className="flex justify-end gap-2 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => setEditingTreatment(null)}
-                        className="px-5 py-2.5 text-xs font-medium border border-[#4B2B1E]/20 rounded-full cursor-pointer"
-                      >
-                        Batal
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={savingTreatment}
-                        className="px-6 py-2.5 text-xs font-semibold text-white bg-[#B6382B] rounded-full cursor-pointer"
-                      >
-                        {savingTreatment ? 'Menyimpan...' : 'Simpan'}
-                      </button>
-                    </div>
-                  </form>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openTreatmentEditor({
+                          name: '',
+                          category: 'promo',
+                          shortDesc: '',
+                          description: '',
+                          benefits: [],
+                          includes: [],
+                          price: 75000,
+                          originalPrice: 100000,
+                          durationMinutes: 60,
+                          imageUrl: PRESET_IMAGES[3].url,
+                          isPromo: true,
+                          promoLabel: 'Promo Spesial',
+                          isDemoPrice: false,
+                          isActive: true,
+                          featured: true,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full cursor-pointer whitespace-nowrap"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Buat Promo Beranda</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openTreatmentEditor({
+                          name: '',
+                          category: 'single',
+                          shortDesc: '',
+                          description: '',
+                          benefits: [],
+                          includes: [],
+                          price: 50000,
+                          durationMinutes: 45,
+                          imageUrl: PRESET_IMAGES[0].url,
+                          isPromo: false,
+                          isDemoPrice: false,
+                          isActive: true,
+                          featured: false,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#4B2B1E] bg-white border border-[#4B2B1E]/25 hover:bg-[#FFF8F1] rounded-full cursor-pointer whitespace-nowrap"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Tambah Layanan</span>
+                    </button>
+                  </div>
                 </div>
-              )}
-            </div>
-          )}
+
+                {/* Sub-filter tabs */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {(
+                    [
+                      { id: 'all', label: `Semua (${treatments.length})` },
+                      { id: 'home', label: `Tampil di Beranda (${liveHomeCount})` },
+                      {
+                        id: 'promo',
+                        label: `Promo (${treatments.filter((t) => t.isPromo || t.category === 'promo').length})`,
+                      },
+                      {
+                        id: 'package',
+                        label: `Paket (${treatments.filter((t) => t.category === 'package').length})`,
+                      },
+                      {
+                        id: 'single',
+                        label: `Satuan (${treatments.filter((t) => t.category === 'single').length})`,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = treatmentSubFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setTreatmentSubFilter(tab.id)}
+                        className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-[#4B2B1E] text-[#FFF0E3] border-[#4B2B1E]'
+                            : 'bg-white text-[#4B2B1E]/75 border-[#4B2B1E]/15 hover:border-[#4B2B1E]/40'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {visibleAdminTreatments.length === 0 ? (
+                    <div className="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-[#4B2B1E]/10 p-10 text-center text-xs text-[#765546]">
+                      Belum ada layanan/promo pada filter ini.
+                    </div>
+                  ) : (
+                    visibleAdminTreatments.map((t) => {
+                      const isLiveOnHome = t.isActive && t.featured && t.price >= 75000;
+                      const eligibleForHome = t.price >= 75000;
+                      return (
+                        <div
+                          key={t.id}
+                          className={`bg-white rounded-2xl border overflow-hidden flex flex-col ${
+                            isLiveOnHome ? 'border-[#D8B84E]' : 'border-[#4B2B1E]/10'
+                          }`}
+                        >
+                          <div className="aspect-[16/10] bg-[#F4E1D1] relative">
+                            <SafeImage
+                              src={t.imageUrl}
+                              alt={t.name}
+                              className="w-full h-full object-cover"
+                              fallbackLabel={t.name}
+                            />
+                            {isLiveOnHome && (
+                              <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold bg-[#4B2B1E]/90 text-[#FFF0E3] rounded-full">
+                                <Home className="w-3 h-3" />
+                                Tampil di Beranda
+                              </span>
+                            )}
+                            {!t.isActive && (
+                              <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-semibold bg-[#765546]/90 text-white rounded-full">
+                                Nonaktif
+                              </span>
+                            )}
+                          </div>
+                          <div className="p-4 flex flex-col flex-1 gap-2">
+                            <div className="text-[11px] text-[#765546] flex flex-wrap items-center gap-1.5">
+                              <span className="capitalize">{t.category}</span>
+                              <span>·</span>
+                              <span>{t.durationMinutes} mnt</span>
+                              {t.isPromo && (
+                                <>
+                                  <span>·</span>
+                                  <span className="text-[#B6382B] font-medium">Promo</span>
+                                </>
+                              )}
+                            </div>
+                            <h3 className="font-serif text-xl font-medium text-[#4B2B1E]">{t.name}</h3>
+                            {t.promoLabel && (
+                              <p className="text-[11px] text-[#B6382B] font-medium">{t.promoLabel}</p>
+                            )}
+                            <div className="flex items-baseline gap-2">
+                              {t.originalPrice && (
+                                <span className="font-mono text-xs line-through text-[#765546] tabular-nums">
+                                  {formatRupiah(t.originalPrice)}
+                                </span>
+                              )}
+                              <p className="font-mono text-sm font-semibold tabular-nums">
+                                {formatRupiah(t.price)}
+                              </p>
+                            </div>
+                            {!eligibleForHome && (
+                              <p className="text-[10px] text-[#765546]">
+                                Tidak tampil di Beranda (harga di bawah Rp75.000).
+                              </p>
+                            )}
+                            <div className="mt-auto pt-3 space-y-2">
+                              <button
+                                type="button"
+                                onClick={() => void handleToggleHomeFeatured(t)}
+                                className={`w-full inline-flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold rounded-xl border transition-colors cursor-pointer ${
+                                  isLiveOnHome
+                                    ? 'bg-[#FFF0E3] border-[#D8B84E] text-[#4B2B1E] hover:bg-[#F4E1D1]'
+                                    : eligibleForHome && t.isActive
+                                    ? 'bg-white border-[#4B2B1E]/20 text-[#4B2B1E] hover:bg-[#FFF8F1]'
+                                    : 'bg-[#FAF7F4] border-[#4B2B1E]/10 text-[#765546]'
+                                }`}
+                              >
+                                {isLiveOnHome ? (
+                                  <>
+                                    <EyeOff className="w-3.5 h-3.5" />
+                                    <span>Sembunyikan dari Beranda</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Eye className="w-3.5 h-3.5" />
+                                    <span>Tampilkan di Beranda</span>
+                                  </>
+                                )}
+                              </button>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => openTreatmentEditor(t)}
+                                  className="flex-1 py-2 text-xs font-semibold border border-[#4B2B1E]/20 rounded-xl hover:bg-[#FFF8F1] cursor-pointer"
+                                >
+                                  Edit / Ubah Foto
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDeleteTreatment(t.id, t.name)}
+                                  className="p-2 text-[#B6382B] border border-[#B6382B]/25 rounded-xl hover:bg-[#FDF2F0] cursor-pointer"
+                                  aria-label={`Hapus ${t.name}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {editingTreatment && (
+                  <div className="fixed inset-0 z-50 bg-[#2A1710]/60 backdrop-blur-sm flex items-center justify-center p-4">
+                    <form
+                      onSubmit={(e) => void handleSaveTreatment(e)}
+                      className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 sm:p-8 space-y-4"
+                    >
+                      <h3 className="font-serif text-2xl font-medium">
+                        {editingTreatment.id ? 'Edit Layanan / Promo' : 'Buat Promo / Layanan Baru'}
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <label className="space-y-1 sm:col-span-2">
+                          <span className="font-semibold">Nama Layanan / Promo *</span>
+                          <input
+                            required
+                            value={editingTreatment.name || ''}
+                            onChange={(e) =>
+                              setEditingTreatment({ ...editingTreatment, name: e.target.value })
+                            }
+                            placeholder="Contoh: Promo Paket Glowing & Massage"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="font-semibold">Kategori</span>
+                          <select
+                            value={editingTreatment.category || 'single'}
+                            onChange={(e) =>
+                              setEditingTreatment({
+                                ...editingTreatment,
+                                category: e.target.value as TreatmentCategory,
+                              })
+                            }
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
+                          >
+                            <option value="promo">Promo</option>
+                            <option value="package">Paket</option>
+                            <option value="single">Satuan</option>
+                          </select>
+                        </label>
+                        <label className="space-y-1">
+                          <span className="font-semibold">Durasi (Menit)</span>
+                          <input
+                            type="number"
+                            min={5}
+                            value={editingTreatment.durationMinutes || 30}
+                            onChange={(e) =>
+                              setEditingTreatment({
+                                ...editingTreatment,
+                                durationMinutes: Number(e.target.value),
+                              })
+                            }
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="font-semibold">Harga (Rp) * (Min. 50.000)</span>
+                          <input
+                            type="number"
+                            min={50000}
+                            step={1000}
+                            required
+                            value={editingTreatment.price ?? 75000}
+                            onChange={(e) =>
+                              setEditingTreatment({
+                                ...editingTreatment,
+                                price: Number(e.target.value),
+                              })
+                            }
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="font-semibold">Harga Coret (Opsional)</span>
+                          <input
+                            type="number"
+                            min={0}
+                            step={1000}
+                            value={editingTreatment.originalPrice ?? ''}
+                            onChange={(e) =>
+                              setEditingTreatment({
+                                ...editingTreatment,
+                                originalPrice: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            placeholder="Contoh: 100000"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1 sm:col-span-2">
+                          <span className="font-semibold">Ringkasan Singkat</span>
+                          <input
+                            value={editingTreatment.shortDesc || ''}
+                            onChange={(e) =>
+                              setEditingTreatment({ ...editingTreatment, shortDesc: e.target.value })
+                            }
+                            placeholder="Tampil di kartu Beranda & katalog"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
+                          />
+                        </label>
+                        <label className="space-y-1 sm:col-span-2">
+                          <span className="font-semibold">Deskripsi Lengkap</span>
+                          <textarea
+                            rows={2}
+                            value={editingTreatment.description || ''}
+                            onChange={(e) =>
+                              setEditingTreatment({ ...editingTreatment, description: e.target.value })
+                            }
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
+                          />
+                        </label>
+                        <label className="space-y-1 sm:col-span-2">
+                          <span className="font-semibold">Isi Paket / Rangkaian (1 baris per item)</span>
+                          <textarea
+                            rows={3}
+                            value={includesDraft}
+                            onChange={(e) => setIncludesDraft(e.target.value)}
+                            placeholder={'Totok Wajah\nMasker Spirulina\nV Shape Treatment'}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
+                          />
+                        </label>
+                        <label className="space-y-1 sm:col-span-2">
+                          <span className="font-semibold">Label Promo (Opsional)</span>
+                          <input
+                            value={editingTreatment.promoLabel || ''}
+                            onChange={(e) =>
+                              setEditingTreatment({ ...editingTreatment, promoLabel: e.target.value })
+                            }
+                            placeholder="Contoh: Promo Spesial · Hemat 25%"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF7F4] border border-[#4B2B1E]/15 rounded-xl"
+                          />
+                        </label>
+                        <div className="sm:col-span-2 space-y-2">
+                          <span className="font-semibold block">Foto Promo / Layanan</span>
+                          <div className="flex flex-col sm:flex-row gap-3 items-start">
+                            <div className="w-32 aspect-[4/3] rounded-xl overflow-hidden bg-[#F4E1D1] border border-[#4B2B1E]/10 shrink-0">
+                              <SafeImage
+                                src={editingTreatment.imageUrl || PRESET_IMAGES[0].url}
+                                alt="Preview foto promo"
+                                className="w-full h-full object-cover"
+                                fallbackLabel="Preview"
+                              />
+                            </div>
+                            <div className="flex flex-wrap gap-2 flex-1">
+                              {PRESET_IMAGES.map((img) => (
+                                <button
+                                  key={img.url}
+                                  type="button"
+                                  onClick={() =>
+                                    setEditingTreatment({ ...editingTreatment, imageUrl: img.url })
+                                  }
+                                  className={`px-3 py-1.5 rounded-lg border text-[11px] cursor-pointer ${
+                                    editingTreatment.imageUrl === img.url
+                                      ? 'bg-[#4B2B1E] text-white border-[#4B2B1E]'
+                                      : 'bg-[#FAF7F4] border-[#4B2B1E]/15'
+                                  }`}
+                                >
+                                  {img.label}
+                                </button>
+                              ))}
+                              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#B6382B]/40 text-[#B6382B] text-[11px] font-semibold cursor-pointer bg-[#FFF8F1]">
+                                <Upload className="w-3.5 h-3.5" />
+                                <span>Upload Foto Sendiri</span>
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp"
+                                  onChange={handleUploadImageFile}
+                                  className="hidden"
+                                />
+                              </label>
+                              <p className="w-full text-[10px] text-[#765546]">
+                                Format JPG/PNG/WebP maks. 1.5 MB.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <label className="inline-flex items-center gap-2 cursor-pointer sm:col-span-2 bg-[#FFF8F1] border border-[#D8B84E]/45 rounded-xl px-3.5 py-2.5">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(editingTreatment.featured)}
+                            onChange={(e) =>
+                              setEditingTreatment({
+                                ...editingTreatment,
+                                featured: e.target.checked,
+                              })
+                            }
+                          />
+                          <span className="font-semibold text-[#4B2B1E]">
+                            Tampilkan di Beranda (khusus harga Rp75.000 ke atas)
+                          </span>
+                        </label>
+                        {Boolean(editingTreatment.featured) && Number(editingTreatment.price || 0) < 75000 && (
+                          <p className="sm:col-span-2 text-[11px] text-[#B6382B]">
+                            Catatan: Harga saat ini di bawah Rp75.000, sehingga belum akan muncul di
+                            preview Beranda.
+                          </p>
+                        )}
+                        <label className="inline-flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(editingTreatment.isPromo)}
+                            onChange={(e) =>
+                              setEditingTreatment({ ...editingTreatment, isPromo: e.target.checked })
+                            }
+                          />
+                          <span>Tandai sebagai Promo</span>
+                        </label>
+                        <label className="inline-flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editingTreatment.isActive !== false}
+                            onChange={(e) =>
+                              setEditingTreatment({ ...editingTreatment, isActive: e.target.checked })
+                            }
+                          />
+                          <span>Aktif di Katalog</span>
+                        </label>
+                        <label className="inline-flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(editingTreatment.isDemoPrice)}
+                            onChange={(e) =>
+                              setEditingTreatment({
+                                ...editingTreatment,
+                                isDemoPrice: e.target.checked,
+                              })
+                            }
+                          />
+                          <span>Tandai Harga DEMO</span>
+                        </label>
+                      </div>
+                      <div className="flex justify-end gap-2 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingTreatment(null);
+                            setIncludesDraft('');
+                          }}
+                          className="px-5 py-2.5 text-xs font-medium border border-[#4B2B1E]/20 rounded-full cursor-pointer"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={savingTreatment}
+                          className="px-6 py-2.5 text-xs font-semibold text-white bg-[#B6382B] rounded-full cursor-pointer"
+                        >
+                          {savingTreatment ? 'Menyimpan...' : 'Simpan'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* ================= TAB 4: REFERRAL MANAGEMENT ================= */}
           {activeTab === 'referrals' && (

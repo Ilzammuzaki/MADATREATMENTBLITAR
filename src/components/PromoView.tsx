@@ -10,7 +10,9 @@ interface PromoViewProps {
 }
 
 export function PromoView({ treatments, onBookPromo, onNavigate }: PromoViewProps) {
-  const promos = treatments.filter((t) => t.isPromo || t.category === 'promo' || t.category === 'package');
+  const promos = treatments.filter(
+    (t) => t.isActive && t.price >= 75000 && (t.isPromo || t.category === 'promo' || t.category === 'package')
+  );
 
   return (
     <div className="editorial-fade-in max-w-7xl mx-auto px-6 sm:px-8 py-14 lg:py-20 space-y-16">
@@ -22,8 +24,8 @@ export function PromoView({ treatments, onBookPromo, onNavigate }: PromoViewProp
           Penawaran Spesial MADA TREATMENT
         </h1>
         <p className="mt-3 text-base text-[#4B2B1E]/75 leading-relaxed">
-          Seluruh harga dan status promo dapat diperbarui langsung oleh pemilik usaha melalui Admin
-          Dashboard.
+          Menampilkan promo dan paket pilihan mulai Rp75.000 ke atas. Seluruh promo, foto, dan
+          harga dapat diunggah atau diubah langsung melalui Admin Dashboard.
         </p>
       </div>
 

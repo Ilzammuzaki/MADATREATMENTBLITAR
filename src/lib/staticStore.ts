@@ -11,7 +11,8 @@ import {
 } from '../types';
 import { computeDeliveryFeeLocal } from './format';
 
-const STORAGE_KEY = 'mada_static_db_v3';
+const STORAGE_KEY = 'mada_static_db_v4';
+const LEGACY_V3_STORAGE_KEY = 'mada_static_db_v3';
 const LEGACY_V2_STORAGE_KEY = 'mada_static_db_v2';
 const LEGACY_STORAGE_KEY = 'mada_static_db_v1';
 
@@ -191,12 +192,12 @@ function createSeedDb(): StaticDb {
         originalPrice: 100000,
         durationMinutes: 60,
         imageUrl: '/src/assets/images/treatment_totok_wajah_1798099509210.jpg',
-        isPromo: true,
+        isPromo: false,
         promoLabel: 'Soft Opening · Hemat 50%',
         isDemoPrice: false,
-        isActive: true,
-        sortOrder: 1,
-        featured: true,
+        isActive: false,
+        sortOrder: 9,
+        featured: false,
       },
       {
         id: 'trt-low-budget',
@@ -233,94 +234,6 @@ function createSeedDb(): StaticDb {
       },
       ...NEW_PROMO_PACKAGES_2026,
       {
-        id: 'trt-totok-wajah',
-        name: 'Totok Wajah',
-        slug: 'totok-wajah',
-        category: 'single',
-        shortDesc: 'Pijatan titik relaksasi wajah lembut untuk meredakan ketegangan dan menyegarkan tampilan.',
-        description:
-          'Teknik sentuhan akupresur wajah ringan yang berfokus pada kenyamanan area dahi, pelipis, pipi, dan rahang. Membantu wajah terasa lebih rileks dan segar setelah aktivitas padat.',
-        benefits: [
-          'Memberikan sensasi rileks pada otot wajah',
-          'Membantu tampilan wajah terlihat lebih segar',
-          'Durasi singkat yang nyaman untuk sela aktivitas',
-        ],
-        price: 35000,
-        durationMinutes: 30,
-        imageUrl: '/src/assets/images/treatment_totok_wajah_1798099509210.jpg',
-        isPromo: false,
-        isDemoPrice: true,
-        isActive: true,
-        sortOrder: 3,
-        featured: true,
-      },
-      {
-        id: 'trt-masker-wajah',
-        name: 'Masker Wajah Spirulina',
-        slug: 'masker-wajah',
-        category: 'single',
-        shortDesc: 'Aplikasi masker spirulina alami untuk sensasi kulit bersih, halus, dan terawat.',
-        description:
-          'Masker wajah bernuansa natural berbahan spirulina yang diaplikasikan merata dengan kuas lembut. Membantu mengangkat kotoran ringan di permukaan kulit sehingga terasa lebih lembap dan nyaman.',
-        benefits: [
-          'Membantu menjaga kelembapan dan kesegaran permukaan kulit',
-          'Formula lembut dengan sensasi sejuk',
-          'Ideal dipadukan setelah pembersihan wajah',
-        ],
-        price: 30000,
-        durationMinutes: 25,
-        imageUrl: '/src/assets/images/treatment_masker_spirulina_1798099508151.jpg',
-        isPromo: false,
-        isDemoPrice: true,
-        isActive: true,
-        sortOrder: 4,
-        featured: true,
-      },
-      {
-        id: 'trt-double-cleansing',
-        name: 'Double Cleansing',
-        slug: 'double-cleansing',
-        category: 'single',
-        shortDesc: 'Pembersihan dua tahap yang lembut untuk mengangkat sisa makeup dan debu harian.',
-        description:
-          'Ritual pembersihan menyeluruh namun tetap ramah bagi kulit. Tahap pertama meluruhkan sisa tabir surya dan kotoran berbahan minyak, dilanjutkan pembersih lembut agar kulit terasa bersih tanpa rasa tertarik.',
-        benefits: [
-          'Membersihkan sisa debu dan makeup secara nyaman',
-          'Mempersiapkan kulit sebelum masker atau serum',
-          'Tidak meninggalkan sensasi kering berlebihan',
-        ],
-        price: 25000,
-        durationMinutes: 20,
-        imageUrl: '/src/assets/images/treatment_cleansing_peeling_1798099509556.jpg',
-        isPromo: false,
-        isDemoPrice: true,
-        isActive: true,
-        sortOrder: 5,
-        featured: false,
-      },
-      {
-        id: 'trt-peeling',
-        name: 'Peeling Lembut',
-        slug: 'peeling',
-        category: 'single',
-        shortDesc: 'Eksfoliasi ringan untuk membantu mengangkat sel kulit mati di permukaan wajah.',
-        description:
-          'Langkah perawatan eksfoliasi halus yang disesuaikan dengan kenyamanan kulit pelanggan untuk membantu wajah terasa lebih lembut, bersih, dan tampak cerah alami.',
-        benefits: [
-          'Membantu menghaluskan tekstur permukaan kulit',
-          'Membantu penyerapan produk perawatan berikutnya',
-          'Dilakukan secara bertahap dan nyaman',
-        ],
-        price: 35000,
-        durationMinutes: 25,
-        imageUrl: '/src/assets/images/treatment_cleansing_peeling_1798099509556.jpg',
-        isPromo: false,
-        isDemoPrice: true,
-        isActive: true,
-        sortOrder: 6,
-        featured: false,
-      },
-      {
         id: 'trt-vshape',
         name: 'V Shape Treatment',
         slug: 'v-shape-treatment',
@@ -340,7 +253,7 @@ function createSeedDb(): StaticDb {
         isDemoPrice: true,
         isActive: true,
         sortOrder: 7,
-        featured: true,
+        featured: false,
       },
       {
         id: 'trt-anti-aging',
@@ -363,29 +276,6 @@ function createSeedDb(): StaticDb {
         isActive: true,
         sortOrder: 8,
         featured: false,
-      },
-      {
-        id: 'trt-massage-kepala',
-        name: 'Massage Kepala (MHCA)',
-        slug: 'massage-kepala',
-        category: 'single',
-        shortDesc: 'Relaksasi kulit kepala dan area tengkuk dengan bantuan perangkat pijat lembut.',
-        description:
-          'Layanan baru yang memadukan pijatan lembut area kepala, bahu, dan tengkuk menggunakan alat pijat pendukung (MHCA). Ditujukan untuk membantu tubuh terasa lebih tenang, nyaman, dan segar setelah beraktivitas.',
-        benefits: [
-          'Membantu meredakan rasa pegal ringan di kepala dan tengkuk',
-          'Memberikan sensasi hangat dan relaksasi mendalam',
-          'Ideal sebagai pelengkap paket perawatan wajah di rumah',
-        ],
-        price: 40000,
-        durationMinutes: 30,
-        imageUrl: '/src/assets/images/treatment_massage_kepala_1798099511496.jpg',
-        isPromo: true,
-        promoLabel: 'New Arrival',
-        isDemoPrice: true,
-        isActive: true,
-        sortOrder: 9,
-        featured: true,
       },
     ],
     customers: [
@@ -499,15 +389,59 @@ function createSeedDb(): StaticDb {
   };
 }
 
+function migrateCatalogToMin50kAndHome75k(db: StaticDb): StaticDb {
+  db.treatments = db.treatments
+    .filter((t) => t.price >= 50000)
+    .map((t) => {
+      if (t.id === 'trt-soft-opening') {
+        return { ...t, isActive: false, featured: false, isPromo: false };
+      }
+      if (t.price < 75000) {
+        return { ...t, featured: false };
+      }
+      if (
+        ['trt-paket-vshape', 'trt-low-budget', 'trt-paket-massage-kepala', 'trt-paket-nail-art'].includes(t.id)
+      ) {
+        return { ...t, isActive: true, featured: true, isPromo: true };
+      }
+      return t;
+    });
+  const priorityIds = [
+    'trt-paket-vshape',
+    'trt-low-budget',
+    'trt-paket-massage-kepala',
+    'trt-paket-nail-art',
+  ];
+  db.treatments.sort((a, b) => {
+    const ia = priorityIds.indexOf(a.id);
+    const ib = priorityIds.indexOf(b.id);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1;
+    if (ib >= 0) return 1;
+    return a.sortOrder - b.sortOrder;
+  });
+  db.treatments.forEach((t, idx) => {
+    t.sortOrder = idx + 1;
+  });
+  return db;
+}
+
 function loadStaticDb(): StaticDb {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       return JSON.parse(raw) as StaticDb;
     }
+    const legacyV3Raw = window.localStorage.getItem(LEGACY_V3_STORAGE_KEY);
+    if (legacyV3Raw) {
+      const db = migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV3Raw) as StaticDb);
+      db.deliverySettings.serviceAreas = ['Blitar dan sekitarnya'];
+      saveStaticDb(db);
+      return db;
+    }
     const legacyV2Raw = window.localStorage.getItem(LEGACY_V2_STORAGE_KEY);
     if (legacyV2Raw) {
-      const db = JSON.parse(legacyV2Raw) as StaticDb;
+      const db = migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV2Raw) as StaticDb);
       db.deliverySettings.serviceAreas = ['Blitar dan sekitarnya'];
       saveStaticDb(db);
       return db;
@@ -523,9 +457,7 @@ function loadStaticDb(): StaticDb {
           insertAt += 1;
         }
       }
-      db.treatments.forEach((t, idx) => {
-        t.sortOrder = idx + 1;
-      });
+      migrateCatalogToMin50kAndHome75k(db);
       if (db.deliverySettings.instagramHandle === '@madatreatment') {
         db.deliverySettings.instagramHandle = '@mada_treatment';
       }
@@ -568,7 +500,9 @@ export const staticStore = {
   getPublicCatalog() {
     const db = loadStaticDb();
     return {
-      treatments: [...db.treatments].filter((t) => t.isActive).sort((a, b) => a.sortOrder - b.sortOrder),
+      treatments: [...db.treatments]
+        .filter((t) => t.isActive && t.price >= 50000)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
       deliverySettings: db.deliverySettings,
       mapsConfigured: Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY),
       bookedSlotsByDate: db.bookings

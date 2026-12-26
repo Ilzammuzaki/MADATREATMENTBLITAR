@@ -48,30 +48,30 @@
   },
   "treatments": [
     {
-      "id": "trt-soft-opening",
-      "name": "Paket Soft Opening",
-      "slug": "paket-soft-opening",
-      "category": "promo",
-      "shortDesc": "Rangkaian lengkap 5 tahap perawatan wajah dengan harga spesial Soft Opening.",
-      "description": "Penawaran khusus pembukaan MADA TREATMENT bagi pelanggan baru maupun homecare. Menggabungkan teknik relaksasi wajah dan perawatan kulit lembut untuk memberikan rasa segar serta nyaman. Berlaku dengan konfirmasi jadwal terlebih dahulu (S&K berlaku).",
+      "id": "trt-paket-vshape",
+      "name": "Paket Treatment V Shape",
+      "slug": "paket-v-shape",
+      "category": "package",
+      "shortDesc": "Harga promo Rp75.000 (dari Rp100.000) sudah mencakup V Shape Treatment & perawatan wajah lengkap.",
+      "description": "Paket hemat perawatan wajah lengkap yang sudah mencakup V Shape Treatment untuk membantu wajah terasa lebih rileks, segar, dan terawat. Cocok untuk kunjungan homecare area Blitar dan sekitarnya.",
       "benefits": [
-        "Membantu menyegarkan dan merilekskan kulit wajah",
-        "Rangkaian terpadu dari pembersihan hingga masker wajah",
-        "Tersedia untuk layanan kunjungan homecare"
+        "Sudah termasuk V Shape Treatment",
+        "Hemat Rp25.000 dari harga normal Rp100.000",
+        "Tersedia untuk layanan homecare"
       ],
       "includes": [
+        "Double Cleansing",
+        "Peeling Lembut",
         "Totok Wajah",
         "Masker Wajah",
-        "Double Chin Treatment",
-        "V Shape Treatment",
-        "Anti Aging & Perawatan Garis Halus"
+        "V Shape Treatment"
       ],
-      "price": 50000,
+      "price": 75000,
       "originalPrice": 100000,
       "durationMinutes": 60,
-      "imageUrl": "/src/assets/images/treatment_totok_wajah_1798099509210.jpg",
+      "imageUrl": "/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg",
       "isPromo": true,
-      "promoLabel": "Soft Opening · Hemat 50%",
+      "promoLabel": "Promo Spesial · Hemat 25%",
       "isDemoPrice": false,
       "isActive": true,
       "sortOrder": 1,
@@ -110,36 +110,6 @@
       "featured": true
     },
     {
-      "id": "trt-paket-vshape",
-      "name": "Paket Treatment V Shape",
-      "slug": "paket-v-shape",
-      "category": "package",
-      "shortDesc": "Harga promo Rp75.000 (dari Rp100.000) sudah mencakup V Shape Treatment & perawatan wajah lengkap.",
-      "description": "Paket hemat perawatan wajah lengkap yang sudah mencakup V Shape Treatment untuk membantu wajah terasa lebih rileks, segar, dan terawat. Cocok untuk kunjungan homecare area Blitar dan sekitarnya.",
-      "benefits": [
-        "Sudah termasuk V Shape Treatment",
-        "Hemat Rp25.000 dari harga normal Rp100.000",
-        "Tersedia untuk layanan homecare"
-      ],
-      "includes": [
-        "Double Cleansing",
-        "Peeling Lembut",
-        "Totok Wajah",
-        "Masker Wajah",
-        "V Shape Treatment"
-      ],
-      "price": 75000,
-      "originalPrice": 100000,
-      "durationMinutes": 60,
-      "imageUrl": "/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg",
-      "isPromo": true,
-      "promoLabel": "Promo Spesial · Hemat 25%",
-      "isDemoPrice": false,
-      "isActive": true,
-      "sortOrder": 3,
-      "featured": true
-    },
-    {
       "id": "trt-paket-massage-kepala",
       "name": "Paket Treatment & Massage Kepala",
       "slug": "paket-massage-kepala",
@@ -168,7 +138,7 @@
       "promoLabel": "Hemat Rp25.000 · Massage Kepala",
       "isDemoPrice": false,
       "isActive": true,
-      "sortOrder": 4,
+      "sortOrder": 3,
       "featured": true
     },
     {
@@ -197,91 +167,37 @@
       "promoLabel": "Paket Lengkap · Hemat 50K",
       "isDemoPrice": false,
       "isActive": true,
-      "sortOrder": 5,
+      "sortOrder": 4,
       "featured": true
     },
     {
-      "id": "trt-totok-wajah",
-      "name": "Totok Wajah",
-      "slug": "totok-wajah",
-      "category": "single",
-      "shortDesc": "Pijatan titik relaksasi wajah lembut untuk meredakan ketegangan dan menyegarkan tampilan.",
-      "description": "Teknik sentuhan akupresur wajah ringan yang berfokus pada kenyamanan area dahi, pelipis, pipi, dan rahang. Membantu wajah terasa lebih rileks dan segar setelah aktivitas padat.",
+      "id": "trt-soft-opening",
+      "name": "Paket Soft Opening",
+      "slug": "paket-soft-opening",
+      "category": "promo",
+      "shortDesc": "Rangkaian lengkap 5 tahap perawatan wajah dengan harga spesial Soft Opening.",
+      "description": "Penawaran khusus pembukaan MADA TREATMENT bagi pelanggan baru maupun homecare. Menggabungkan teknik relaksasi wajah dan perawatan kulit lembut untuk memberikan rasa segar serta nyaman. Berlaku dengan konfirmasi jadwal terlebih dahulu (S&K berlaku).",
       "benefits": [
-        "Memberikan sensasi rileks pada otot wajah",
-        "Membantu tampilan wajah terlihat lebih segar",
-        "Durasi singkat yang nyaman untuk sela aktivitas"
+        "Membantu menyegarkan dan merilekskan kulit wajah",
+        "Rangkaian terpadu dari pembersihan hingga masker wajah",
+        "Tersedia untuk layanan kunjungan homecare"
       ],
-      "price": 35000,
-      "durationMinutes": 30,
+      "includes": [
+        "Totok Wajah",
+        "Masker Wajah",
+        "Double Chin Treatment",
+        "V Shape Treatment",
+        "Anti Aging & Perawatan Garis Halus"
+      ],
+      "price": 50000,
+      "originalPrice": 100000,
+      "durationMinutes": 60,
       "imageUrl": "/src/assets/images/treatment_totok_wajah_1798099509210.jpg",
       "isPromo": false,
-      "isDemoPrice": true,
-      "isActive": true,
-      "sortOrder": 6,
-      "featured": true
-    },
-    {
-      "id": "trt-masker-wajah",
-      "name": "Masker Wajah Spirulina",
-      "slug": "masker-wajah",
-      "category": "single",
-      "shortDesc": "Aplikasi masker spirulina alami untuk sensasi kulit bersih, halus, dan terawat.",
-      "description": "Masker wajah bernuansa natural berbahan spirulina yang diaplikasikan merata dengan kuas lembut. Membantu mengangkat kotoran ringan di permukaan kulit sehingga terasa lebih lembap dan nyaman.",
-      "benefits": [
-        "Membantu menjaga kelembapan dan kesegaran permukaan kulit",
-        "Formula lembut dengan sensasi sejuk",
-        "Ideal dipadukan setelah pembersihan wajah"
-      ],
-      "price": 30000,
-      "durationMinutes": 25,
-      "imageUrl": "/src/assets/images/treatment_masker_spirulina_1798099508151.jpg",
-      "isPromo": false,
-      "isDemoPrice": true,
-      "isActive": true,
-      "sortOrder": 7,
-      "featured": true
-    },
-    {
-      "id": "trt-double-cleansing",
-      "name": "Double Cleansing",
-      "slug": "double-cleansing",
-      "category": "single",
-      "shortDesc": "Pembersihan dua tahap yang lembut untuk mengangkat sisa makeup dan debu harian.",
-      "description": "Ritual pembersihan menyeluruh namun tetap ramah bagi kulit. Tahap pertama meluruhkan sisa tabir surya dan kotoran berbahan minyak, dilanjutkan pembersih lembut agar kulit terasa bersih tanpa rasa tertarik.",
-      "benefits": [
-        "Membersihkan sisa debu dan makeup secara nyaman",
-        "Mempersiapkan kulit sebelum masker atau serum",
-        "Tidak meninggalkan sensasi kering berlebihan"
-      ],
-      "price": 25000,
-      "durationMinutes": 20,
-      "imageUrl": "/src/assets/images/treatment_cleansing_peeling_1798099509556.jpg",
-      "isPromo": false,
-      "isDemoPrice": true,
-      "isActive": true,
-      "sortOrder": 8,
-      "featured": false
-    },
-    {
-      "id": "trt-peeling",
-      "name": "Peeling Lembut",
-      "slug": "peeling",
-      "category": "single",
-      "shortDesc": "Eksfoliasi ringan untuk membantu mengangkat sel kulit mati di permukaan wajah.",
-      "description": "Langkah perawatan eksfoliasi halus yang disesuaikan dengan kenyamanan kulit pelanggan untuk membantu wajah terasa lebih lembut, bersih, dan tampak cerah alami.",
-      "benefits": [
-        "Membantu menghaluskan tekstur permukaan kulit",
-        "Membantu penyerapan produk perawatan berikutnya",
-        "Dilakukan secara bertahap dan nyaman"
-      ],
-      "price": 35000,
-      "durationMinutes": 25,
-      "imageUrl": "/src/assets/images/treatment_cleansing_peeling_1798099509556.jpg",
-      "isPromo": false,
-      "isDemoPrice": true,
-      "isActive": true,
-      "sortOrder": 9,
+      "promoLabel": "Soft Opening · Hemat 50%",
+      "isDemoPrice": false,
+      "isActive": false,
+      "sortOrder": 5,
       "featured": false
     },
     {
@@ -302,8 +218,8 @@
       "isPromo": false,
       "isDemoPrice": true,
       "isActive": true,
-      "sortOrder": 10,
-      "featured": true
+      "sortOrder": 6,
+      "featured": false
     },
     {
       "id": "trt-anti-aging",
@@ -323,30 +239,8 @@
       "isPromo": false,
       "isDemoPrice": true,
       "isActive": true,
-      "sortOrder": 11,
+      "sortOrder": 7,
       "featured": false
-    },
-    {
-      "id": "trt-massage-kepala",
-      "name": "Massage Kepala (MHCA)",
-      "slug": "massage-kepala",
-      "category": "single",
-      "shortDesc": "Relaksasi kulit kepala dan area tengkuk dengan bantuan perangkat pijat lembut.",
-      "description": "Layanan baru yang memadukan pijatan lembut area kepala, bahu, dan tengkuk menggunakan alat pijat pendukung (MHCA). Ditujukan untuk membantu tubuh terasa lebih tenang, nyaman, dan segar setelah beraktivitas.",
-      "benefits": [
-        "Membantu meredakan rasa pegal ringan di kepala dan tengkuk",
-        "Memberikan sensasi hangat dan relaksasi mendalam",
-        "Ideal sebagai pelengkap paket perawatan wajah di rumah"
-      ],
-      "price": 40000,
-      "durationMinutes": 30,
-      "imageUrl": "/src/assets/images/treatment_massage_kepala_1798099511496.jpg",
-      "isPromo": true,
-      "promoLabel": "New Arrival",
-      "isDemoPrice": true,
-      "isActive": true,
-      "sortOrder": 12,
-      "featured": true
     }
   ],
   "customers": [
@@ -459,6 +353,7 @@
   "bookingSeq": 1001,
   "migrations": [
     "2026-12-26-packages-nail-art",
-    "2026-12-26-area-blitar"
+    "2026-12-26-area-blitar",
+    "2026-12-26-min-price-50k-home-75k"
   ]
 }

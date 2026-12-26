@@ -39,7 +39,7 @@ const DEMO_TESTIMONIALS = [
     id: 'test-1',
     name: 'Alya N. (Data DEMO)',
     area: 'Nglegok',
-    service: 'Paket Soft Opening',
+    service: 'Paket Treatment V Shape',
     quote:
       'Contoh ulasan pelanggan: sangat nyaman karena terapis datang tepat waktu ke rumah dan rangkaian perawatannya terasa menenangkan.',
   },
@@ -68,14 +68,10 @@ export function HomeView({
   onSelectTreatmentToBook,
   onOpenTreatmentDetail,
 }: HomeViewProps) {
-  const featuredSingles = treatments
-    .filter((t) => t.featured && t.category === 'single')
-    .slice(0, 3);
-  const softOpening = treatments.find((t) => t.slug === 'paket-soft-opening') || treatments.find((t) => t.isPromo);
-  const lowBudget = treatments.find((t) => t.slug === 'paket-low-budget');
-  const newPromoPackages = ['paket-v-shape', 'paket-massage-kepala', 'paket-treatment-nail-art']
-    .map((slug) => treatments.find((t) => t.slug === slug))
-    .filter((t): t is Treatment => Boolean(t));
+  const eligibleTreatments = treatments.filter((t) => t.isActive && t.price >= 50000);
+  const homePromos = treatments.filter((t) => t.isActive && t.price >= 75000 && t.featured);
+  const heroPromos = homePromos.slice(0, 2);
+  const gridPromos = homePromos.slice(2);
 
   return (
     <div className="editorial-fade-in">
@@ -114,11 +110,15 @@ export function HomeView({
             </div>
 
             <div className="pt-4 border-t border-[#D8B84E]/40 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#765546]">
-              <span>V Shape Rp75.000</span>
-              <span aria-hidden="true">·</span>
-              <span>Massage Kepala Rp100.000</span>
-              <span aria-hidden="true">·</span>
-              <span>Treatment &amp; Nail Art Rp150.000</span>
+              {homePromos.slice(0, 3).map((item, idx) => (
+                <span key={item.id} className="inline-flex items-center gap-x-5">
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <span>
+                    {item.name} {formatRupiah(item.price)}
+                  </span>
+                </span>
+              ))}
+              {homePromos.length === 0 && <span>Promo pilihan mulai Rp75.000</span>}
             </div>
           </div>
 
@@ -137,16 +137,18 @@ export function HomeView({
         {/* Full-width 4-column editorial highlight row */}
         <div className="mt-14 pt-8 border-t border-[#D8B84E]/40 grid grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <p className="font-mono text-2xl font-medium text-[#4B2B1E] tabular-nums">7</p>
-            <p className="mt-1 text-sm text-[#765546]">Layanan satuan pilihan</p>
+            <p className="font-mono text-2xl font-medium text-[#4B2B1E] tabular-nums">
+              {eligibleTreatments.length}
+            </p>
+            <p className="mt-1 text-sm text-[#765546]">Layanan &amp; paket tersedia</p>
           </div>
           <div>
-            <p className="font-mono text-2xl font-medium text-[#4B2B1E] tabular-nums">50K</p>
-            <p className="mt-1 text-sm text-[#765546]">Harga spesial Soft Opening</p>
+            <p className="font-mono text-2xl font-medium text-[#4B2B1E] tabular-nums">75K</p>
+            <p className="mt-1 text-sm text-[#765546]">Mulai promo preview beranda</p>
           </div>
           <div>
             <p className="font-mono text-2xl font-medium text-[#4B2B1E] tabular-nums">0–10 km</p>
-            <p className="mt-1 text-sm text-[#765546]">Jangkauan homecare (DEMO)</p>
+            <p className="mt-1 text-sm text-[#765546]">Jangkauan {settings.serviceAreas[0] || 'Blitar'}</p>
           </div>
           <div>
             <p className="font-mono text-2xl font-medium text-[#4B2B1E] tabular-nums">100%</p>
@@ -155,16 +157,16 @@ export function HomeView({
         </div>
       </section>
 
-      {/* FEATURED TREATMENTS — 3-Column Editorial Grid */}
+      {/* PROMO & PREVIEW BERANDA — Strictly Rp75.000+ & Admin-Featured */}
       <section className="bg-white py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-6 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div className="max-w-xl">
-              <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#765546]">
-                Featured Rituals
+              <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#B6382B]">
+                Promo &amp; Paket Unggulan
               </p>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-medium text-[#4B2B1E]">
-                Perawatan Pilihan untuk Kesegaran Harian
+                Pilihan Paket Mulai Rp75.000 untuk Homecare
               </h2>
             </div>
             <button
@@ -177,216 +179,206 @@ export function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredSingles.map((item) => (
-              <article
-                key={item.id}
-                className="group flex flex-col bg-[#FFF8F1] rounded-2xl overflow-hidden border border-[#4B2B1E]/8 transition-transform duration-200 hover:-translate-y-0.5"
+          {homePromos.length === 0 ? (
+            <div className="bg-[#FFF8F1] rounded-3xl border border-[#D8B84E]/40 p-10 text-center space-y-4">
+              <p className="font-serif text-2xl text-[#4B2B1E]">
+                Belum ada promo beranda yang ditampilkan saat ini.
+              </p>
+              <p className="text-sm text-[#765546]">
+                Admin dapat memilih atau mengunggah promo baru (minimal Rp75.000) melalui Admin
+                Dashboard.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('treatments')}
+                className="px-6 py-3 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full cursor-pointer"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-[#F4E1D1]">
-                  <SafeImage
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    fallbackLabel={item.name}
-                  />
-                </div>
-                <div className="flex flex-col flex-1 p-6">
-                  <div className="flex items-center gap-2 text-xs text-[#765546]">
-                    <span>{item.durationMinutes} menit</span>
-                    {item.isDemoPrice && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>Harga DEMO</span>
-                      </>
-                    )}
-                  </div>
-                  <h3 className="mt-2 font-serif text-2xl font-medium text-[#4B2B1E]">
-                    {item.name}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#4B2B1E]/75 leading-relaxed line-clamp-3 flex-1">
-                    {item.shortDesc}
-                  </p>
-                  <div className="mt-6 pt-4 border-t border-[#D8B84E]/35 flex items-center justify-between gap-3">
-                    <span className="font-mono text-base font-medium text-[#4B2B1E] tabular-nums">
-                      {formatRupiah(item.price)}
-                    </span>
-                    <div className="flex items-center gap-4 text-xs font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => onOpenTreatmentDetail(item)}
-                        className="text-[#765546] hover:text-[#4B2B1E] cursor-pointer"
-                      >
-                        Detail
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onSelectTreatmentToBook(item)}
-                        className="text-[#B6382B] hover:text-[#962C21] cursor-pointer"
-                      >
-                        Booking
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PROMO UNGGULAN — Soft Opening & Low Budget */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 py-20 lg:py-24">
-        <div className="max-w-xl mb-12">
-          <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#B6382B]">
-            Promo Unggulan
-          </p>
-          <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-medium text-[#4B2B1E]">
-            Paket Terlengkap dengan Harga Bersahabat
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-          {softOpening && (
-            <div className="flex flex-col justify-between bg-[#4B2B1E] text-[#FFF0E3] rounded-3xl p-8 sm:p-10">
-              <div>
-                <p className="text-xs tracking-[0.14em] uppercase text-[#DDA878]">
-                  {softOpening.promoLabel || 'Promo Soft Opening'}
-                </p>
-                <h3 className="mt-3 font-serif text-3xl sm:text-4xl font-medium text-[#FFF0E3]">
-                  {softOpening.name}
-                </h3>
-                <p className="mt-3 text-sm text-[#FFF0E3]/80 leading-relaxed max-w-md">
-                  {softOpening.shortDesc}
-                </p>
-                {softOpening.includes && (
-                  <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-sm text-[#FFF0E3]/90">
-                    {softOpening.includes.map((inc) => (
-                      <li key={inc} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#D8B84E] shrink-0" />
-                        <span>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="mt-8 pt-6 border-t border-[#D8B84E]/30 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  {softOpening.originalPrice && (
-                    <span className="block text-xs line-through text-[#FFF0E3]/50 font-mono tabular-nums">
-                      {formatRupiah(softOpening.originalPrice)}
-                    </span>
-                  )}
-                  <span className="font-mono text-2xl sm:text-3xl font-medium text-[#DDA878] tabular-nums">
-                    {formatRupiah(softOpening.price)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectTreatmentToBook(softOpening)}
-                  className="px-6 py-3 text-xs font-semibold text-[#4B2B1E] bg-[#FFF0E3] hover:bg-white rounded-full transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Pesan Promo Ini
-                </button>
-              </div>
+                Lihat Katalog Layanan
+              </button>
             </div>
-          )}
-
-          {lowBudget && (
-            <div className="flex flex-col justify-between bg-[#FFF8F1] border border-[#D8B84E]/45 rounded-3xl p-8 sm:p-10">
-              <div>
-                <p className="text-xs tracking-[0.14em] uppercase text-[#B6382B]">
-                  {lowBudget.promoLabel || 'Paket Favorit'}
-                </p>
-                <h3 className="mt-3 font-serif text-3xl sm:text-4xl font-medium text-[#4B2B1E]">
-                  {lowBudget.name}
-                </h3>
-                <p className="mt-3 text-sm text-[#4B2B1E]/75 leading-relaxed max-w-md">
-                  {lowBudget.shortDesc}
-                </p>
-                {lowBudget.includes && (
-                  <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-sm text-[#4B2B1E]/85">
-                    {lowBudget.includes.map((inc) => (
-                      <li key={inc} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#B6382B]/70 shrink-0" />
-                        <span>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="mt-8 pt-6 border-t border-[#D8B84E]/40 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  {lowBudget.originalPrice && (
-                    <span className="block text-xs line-through text-[#765546] font-mono tabular-nums">
-                      {formatRupiah(lowBudget.originalPrice)}
-                    </span>
-                  )}
-                  <span className="font-mono text-2xl sm:text-3xl font-medium text-[#4B2B1E] tabular-nums">
-                    {formatRupiah(lowBudget.price)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectTreatmentToBook(lowBudget)}
-                  className="px-6 py-3 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Booking Paket 100K
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {newPromoPackages.length > 0 && (
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {newPromoPackages.map((pkg) => (
-              <article
-                key={pkg.id}
-                className="flex flex-col bg-white rounded-3xl overflow-hidden border border-[#D8B84E]/45 hover:border-[#B6382B]/40 transition-colors"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-[#F4E1D1]">
-                  <SafeImage
-                    src={pkg.imageUrl}
-                    alt={pkg.name}
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    fallbackLabel={pkg.name}
-                  />
-                </div>
-                <div className="flex flex-col flex-1 p-6">
-                  <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#B6382B]">
-                    {pkg.promoLabel || 'Paket Promo'}
-                  </p>
-                  <h3 className="mt-2 font-serif text-2xl font-medium text-[#4B2B1E]">
-                    {pkg.name}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#4B2B1E]/75 leading-relaxed flex-1">
-                    {pkg.shortDesc}
-                  </p>
-                  <div className="mt-6 pt-4 border-t border-[#D8B84E]/35 flex items-end justify-between gap-3">
-                    <div>
-                      {pkg.originalPrice && (
-                        <span className="block text-xs line-through text-[#765546] font-mono tabular-nums">
-                          {formatRupiah(pkg.originalPrice)}
-                        </span>
-                      )}
-                      <span className="font-mono text-xl font-semibold text-[#4B2B1E] tabular-nums">
-                        {formatRupiah(pkg.price)}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onSelectTreatmentToBook(pkg)}
-                      className="px-5 py-2.5 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+          ) : (
+            <>
+              <div className={`grid grid-cols-1 ${heroPromos.length > 1 ? 'lg:grid-cols-2' : ''} gap-8 items-stretch`}>
+                {heroPromos.map((promo, idx) => {
+                  const isDark = idx === 0;
+                  return (
+                    <article
+                      key={promo.id}
+                      className={`flex flex-col rounded-3xl overflow-hidden border ${
+                        isDark
+                          ? 'bg-[#4B2B1E] text-[#FFF0E3] border-[#4B2B1E]'
+                          : 'bg-[#FFF8F1] text-[#4B2B1E] border-[#D8B84E]/45'
+                      }`}
                     >
-                      Pesan Paket
-                    </button>
-                  </div>
+                      <div className="aspect-[16/9] overflow-hidden bg-[#F4E1D1]">
+                        <SafeImage
+                          src={promo.imageUrl}
+                          alt={promo.name}
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                          fallbackLabel={promo.name}
+                        />
+                      </div>
+                      <div className="flex flex-col flex-1 justify-between p-8 sm:p-10">
+                        <div>
+                          <p
+                            className={`text-xs tracking-[0.14em] uppercase ${
+                              isDark ? 'text-[#DDA878]' : 'text-[#B6382B]'
+                            }`}
+                          >
+                            {promo.promoLabel || 'Promo Unggulan'} · {promo.durationMinutes} menit
+                          </p>
+                          <h3
+                            className={`mt-3 font-serif text-3xl sm:text-4xl font-medium ${
+                              isDark ? 'text-[#FFF0E3]' : 'text-[#4B2B1E]'
+                            }`}
+                          >
+                            {promo.name}
+                          </h3>
+                          <p
+                            className={`mt-3 text-sm leading-relaxed max-w-md ${
+                              isDark ? 'text-[#FFF0E3]/80' : 'text-[#4B2B1E]/75'
+                            }`}
+                          >
+                            {promo.shortDesc}
+                          </p>
+                          {promo.includes && promo.includes.length > 0 && (
+                            <ul
+                              className={`mt-6 grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-sm ${
+                                isDark ? 'text-[#FFF0E3]/90' : 'text-[#4B2B1E]/85'
+                              }`}
+                            >
+                              {promo.includes.map((inc) => (
+                                <li key={inc} className="flex items-center gap-2">
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                      isDark ? 'bg-[#D8B84E]' : 'bg-[#B6382B]/70'
+                                    }`}
+                                  />
+                                  <span>{inc}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                        <div
+                          className={`mt-8 pt-6 border-t flex flex-wrap items-end justify-between gap-4 ${
+                            isDark ? 'border-[#D8B84E]/30' : 'border-[#D8B84E]/40'
+                          }`}
+                        >
+                          <div>
+                            {promo.originalPrice && (
+                              <span
+                                className={`block text-xs line-through font-mono tabular-nums ${
+                                  isDark ? 'text-[#FFF0E3]/50' : 'text-[#765546]'
+                                }`}
+                              >
+                                {formatRupiah(promo.originalPrice)}
+                              </span>
+                            )}
+                            <span
+                              className={`font-mono text-2xl sm:text-3xl font-medium tabular-nums ${
+                                isDark ? 'text-[#DDA878]' : 'text-[#4B2B1E]'
+                              }`}
+                            >
+                              {formatRupiah(promo.price)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-4">
+                            <button
+                              type="button"
+                              onClick={() => onOpenTreatmentDetail(promo)}
+                              className={`text-xs font-semibold cursor-pointer ${
+                                isDark
+                                  ? 'text-[#FFF0E3]/80 hover:text-white'
+                                  : 'text-[#765546] hover:text-[#4B2B1E]'
+                              }`}
+                            >
+                              Detail
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onSelectTreatmentToBook(promo)}
+                              className={`px-6 py-3 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap ${
+                                isDark
+                                  ? 'text-[#4B2B1E] bg-[#FFF0E3] hover:bg-white'
+                                  : 'text-white bg-[#B6382B] hover:bg-[#962C21]'
+                              }`}
+                            >
+                              Pesan Promo Ini
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {gridPromos.length > 0 && (
+                <div
+                  className={`mt-10 grid grid-cols-1 md:grid-cols-2 ${
+                    gridPromos.length >= 3 ? 'lg:grid-cols-3' : ''
+                  } gap-6 items-stretch`}
+                >
+                  {gridPromos.map((pkg) => (
+                    <article
+                      key={pkg.id}
+                      className="flex flex-col bg-[#FFF8F1] rounded-3xl overflow-hidden border border-[#D8B84E]/45 hover:border-[#B6382B]/40 transition-colors"
+                    >
+                      <div className="aspect-[4/3] overflow-hidden bg-[#F4E1D1]">
+                        <SafeImage
+                          src={pkg.imageUrl}
+                          alt={pkg.name}
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                          fallbackLabel={pkg.name}
+                        />
+                      </div>
+                      <div className="flex flex-col flex-1 p-6">
+                        <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#B6382B]">
+                          {pkg.promoLabel || 'Paket Promo'} · {pkg.durationMinutes} menit
+                        </p>
+                        <h3 className="mt-2 font-serif text-2xl font-medium text-[#4B2B1E]">
+                          {pkg.name}
+                        </h3>
+                        <p className="mt-2 text-sm text-[#4B2B1E]/75 leading-relaxed flex-1">
+                          {pkg.shortDesc}
+                        </p>
+                        <div className="mt-6 pt-4 border-t border-[#D8B84E]/35 flex items-end justify-between gap-3">
+                          <div>
+                            {pkg.originalPrice && (
+                              <span className="block text-xs line-through text-[#765546] font-mono tabular-nums">
+                                {formatRupiah(pkg.originalPrice)}
+                              </span>
+                            )}
+                            <span className="font-mono text-xl font-semibold text-[#4B2B1E] tabular-nums">
+                              {formatRupiah(pkg.price)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => onOpenTreatmentDetail(pkg)}
+                              className="text-xs font-semibold text-[#765546] hover:text-[#4B2B1E] cursor-pointer"
+                            >
+                              Detail
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onSelectTreatmentToBook(pkg)}
+                              className="px-5 py-2.5 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              Pesan
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              </article>
-            ))}
-          </div>
-        )}
+              )}
+            </>
+          )}
+        </div>
       </section>
 
       {/* WHY CHOOSE MADA TREATMENT */}
