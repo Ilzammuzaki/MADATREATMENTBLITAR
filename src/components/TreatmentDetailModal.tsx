@@ -68,12 +68,6 @@ export function TreatmentDetailModal({
                   <span className="text-[#B6382B] font-medium">{treatment.promoLabel}</span>
                 </>
               )}
-              {treatment.isDemoPrice && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>Harga DEMO</span>
-                </>
-              )}
             </div>
             <h2
               id="treatment-modal-title"

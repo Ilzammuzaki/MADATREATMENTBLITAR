@@ -11,7 +11,8 @@ import {
 } from '../types';
 import { computeDeliveryFeeLocal } from './format';
 
-const STORAGE_KEY = 'mada_static_db_v4';
+const STORAGE_KEY = 'mada_static_db_v5';
+const LEGACY_V4_STORAGE_KEY = 'mada_static_db_v4';
 const LEGACY_V3_STORAGE_KEY = 'mada_static_db_v3';
 const LEGACY_V2_STORAGE_KEY = 'mada_static_db_v2';
 const LEGACY_STORAGE_KEY = 'mada_static_db_v1';
@@ -126,14 +127,14 @@ interface StaticDb {
 
 export const STATIC_HUB_PRESETS = {
   nglegok: {
-    originName: 'MADA TREATMENT — Hub Nglegok (Placeholder DEMO)',
-    originAddress: 'Area Kecamatan Nglegok, Kab. Blitar, Jawa Timur (Titik Awal DEMO)',
+    originName: 'MADA TREATMENT — Hub Nglegok',
+    originAddress: 'Area Kecamatan Nglegok, Kab. Blitar, Jawa Timur',
     originLat: -8.0279,
     originLng: 112.1997,
   },
   talun: {
-    originName: 'MADA TREATMENT — Hub Talun (Placeholder DEMO)',
-    originAddress: 'Area Kecamatan Talun, Kab. Blitar, Jawa Timur (Titik Awal DEMO)',
+    originName: 'MADA TREATMENT — Hub Talun',
+    originAddress: 'Area Kecamatan Talun, Kab. Blitar, Jawa Timur',
     originLat: -8.0977,
     originLng: 112.2747,
   },
@@ -164,7 +165,7 @@ function createSeedDb(): StaticDb {
       whatsappTalun: '085645522317',
       instagramHandle: '@mada_treatment',
       operatingHours: '09.00 – 19.00 WIB (Dengan Reservasi)',
-      isDemoConfig: true,
+      isDemoConfig: false,
       serviceAreas: ['Blitar dan sekitarnya'],
     },
     treatments: [
@@ -250,7 +251,7 @@ function createSeedDb(): StaticDb {
         durationMinutes: 35,
         imageUrl: '/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg',
         isPromo: false,
-        isDemoPrice: true,
+        isDemoPrice: false,
         isActive: true,
         sortOrder: 7,
         featured: false,
@@ -272,24 +273,13 @@ function createSeedDb(): StaticDb {
         durationMinutes: 35,
         imageUrl: '/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg',
         isPromo: false,
-        isDemoPrice: true,
+        isDemoPrice: false,
         isActive: true,
         sortOrder: 8,
         featured: false,
       },
     ],
-    customers: [
-      {
-        id: 'cust-demo-1',
-        fullName: 'Rina Puspitasari (DEMO)',
-        whatsapp: '081200001122',
-        address: 'Jl. Penataran No. 14, Nglegok, Blitar',
-        totalBookings: 1,
-        totalSpent: 100000,
-        lastBookingAt: now,
-        createdAt: now,
-      },
-    ],
+    customers: [],
     referrals: [
       {
         id: 'prom-ilzam',
@@ -298,94 +288,29 @@ function createSeedDb(): StaticDb {
         code: 'ILZAM',
         discountAmount: 5000,
         isActive: true,
-        visitCount: 14,
-        codeUseCount: 4,
-        bookingCount: 1,
-        totalRevenue: 100000,
+        visitCount: 0,
+        codeUseCount: 0,
+        bookingCount: 0,
+        totalRevenue: 0,
         createdAt: now,
       },
       {
         id: 'prom-ngilma',
         name: 'Ngilma',
-        whatsapp: '085600000002',
+        whatsapp: '085649779534',
         code: 'NGILMA',
         discountAmount: 5000,
         isActive: true,
-        visitCount: 8,
-        codeUseCount: 2,
+        visitCount: 0,
+        codeUseCount: 0,
         bookingCount: 0,
         totalRevenue: 0,
         createdAt: now,
       },
     ],
-    referralUsages: [
-      {
-        id: 'ru-demo-1',
-        type: 'visit',
-        code: 'ILZAM',
-        promoterId: 'prom-ilzam',
-        promoterName: 'Ilzam',
-        createdAt: now,
-      },
-      {
-        id: 'ru-demo-2',
-        type: 'code_applied',
-        code: 'ILZAM',
-        promoterId: 'prom-ilzam',
-        promoterName: 'Ilzam',
-        createdAt: now,
-      },
-      {
-        id: 'ru-demo-3',
-        type: 'booking_completed',
-        code: 'ILZAM',
-        promoterId: 'prom-ilzam',
-        promoterName: 'Ilzam',
-        bookingId: 'bk-demo-1',
-        bookingCode: 'MDT-2026-1001',
-        transactionAmount: 100000,
-        createdAt: now,
-      },
-    ],
-    bookings: [
-      {
-        id: 'bk-demo-1',
-        bookingCode: 'MDT-2026-1001',
-        customerId: 'cust-demo-1',
-        customerName: 'Rina Puspitasari (DEMO)',
-        customerWhatsapp: '081200001122',
-        address: 'Jl. Penataran No. 14, Nglegok, Blitar (Contoh DEMO)',
-        notes: 'Contoh data pesanan awal untuk pengujian dashboard.',
-        items: [
-          {
-            treatmentId: 'trt-low-budget',
-            name: 'Paket Low Budget Lengkap',
-            price: 100000,
-            durationMinutes: 90,
-          },
-        ],
-        scheduleDate: futureDate,
-        scheduleSlot: '10:30',
-        locationMode: 'demo',
-        distanceMode: 'demo_simulation',
-        customerLat: -8.0365,
-        customerLng: 112.2121,
-        distanceKm: 3.8,
-        durationText: '11 menit (DEMO)',
-        inRange: true,
-        referralCode: 'ILZAM',
-        promoterId: 'prom-ilzam',
-        promoterName: 'Ilzam',
-        treatmentSubtotal: 100000,
-        discountAmount: 5000,
-        deliveryFee: 5000,
-        totalAmount: 100000,
-        status: 'new',
-        createdAt: now,
-        updatedAt: now,
-      },
-    ],
-    bookingSeq: 1001,
+    referralUsages: [],
+    bookings: [],
+    bookingSeq: 1000,
   };
 }
 
@@ -426,22 +351,55 @@ function migrateCatalogToMin50kAndHome75k(db: StaticDb): StaticDb {
   return db;
 }
 
+function stripDemoRecords(db: StaticDb): StaticDb {
+  const hadDemoBooking = db.bookings.some((b) => b.id === 'bk-demo-1');
+  db.bookings = db.bookings.filter((b) => b.id !== 'bk-demo-1');
+  db.customers = db.customers.filter((c) => c.id !== 'cust-demo-1');
+  db.referralUsages = db.referralUsages.filter((u) => !u.id.startsWith('ru-demo-'));
+  if (hadDemoBooking) {
+    db.referrals = db.referrals.map((r) => {
+      if (r.id === 'prom-ilzam' || r.id === 'prom-ngilma') {
+        return { ...r, visitCount: 0, codeUseCount: 0, bookingCount: 0, totalRevenue: 0 };
+      }
+      return r;
+    });
+  }
+  db.treatments = db.treatments.map((t) => ({ ...t, isDemoPrice: false }));
+  db.deliverySettings.isDemoConfig = false;
+  db.deliverySettings.originName = db.deliverySettings.originName
+    .replace(/\s*\(Placeholder DEMO\)/gi, '')
+    .trim();
+  db.deliverySettings.originAddress = db.deliverySettings.originAddress
+    .replace(/\s*\(Titik Awal DEMO\)/gi, '')
+    .trim();
+  if (db.bookings.length === 0 && db.bookingSeq === 1001) {
+    db.bookingSeq = 1000;
+  }
+  return db;
+}
+
 function loadStaticDb(): StaticDb {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       return JSON.parse(raw) as StaticDb;
     }
+    const legacyV4Raw = window.localStorage.getItem(LEGACY_V4_STORAGE_KEY);
+    if (legacyV4Raw) {
+      const db = stripDemoRecords(migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV4Raw) as StaticDb));
+      saveStaticDb(db);
+      return db;
+    }
     const legacyV3Raw = window.localStorage.getItem(LEGACY_V3_STORAGE_KEY);
     if (legacyV3Raw) {
-      const db = migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV3Raw) as StaticDb);
+      const db = stripDemoRecords(migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV3Raw) as StaticDb));
       db.deliverySettings.serviceAreas = ['Blitar dan sekitarnya'];
       saveStaticDb(db);
       return db;
     }
     const legacyV2Raw = window.localStorage.getItem(LEGACY_V2_STORAGE_KEY);
     if (legacyV2Raw) {
-      const db = migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV2Raw) as StaticDb);
+      const db = stripDemoRecords(migrateCatalogToMin50kAndHome75k(JSON.parse(legacyV2Raw) as StaticDb));
       db.deliverySettings.serviceAreas = ['Blitar dan sekitarnya'];
       saveStaticDb(db);
       return db;
@@ -457,7 +415,7 @@ function loadStaticDb(): StaticDb {
           insertAt += 1;
         }
       }
-      migrateCatalogToMin50kAndHome75k(db);
+      stripDemoRecords(migrateCatalogToMin50kAndHome75k(db));
       if (db.deliverySettings.instagramHandle === '@madatreatment') {
         db.deliverySettings.instagramHandle = '@mada_treatment';
       }

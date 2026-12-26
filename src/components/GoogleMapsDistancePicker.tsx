@@ -160,7 +160,7 @@ function RoutePolylineController({
         if (msg.includes('OVER_QUERY_LIMIT') || msg.includes('RESOURCE_EXHAUSTED') || msg.includes('429')) {
           window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
         }
-        onErrorRef.current('Rute live Google Maps tidak tersedia sementara. Anda dapat menggunakan Mode Simulasi DEMO.');
+        onErrorRef.current('Rute live Google Maps tidak tersedia sementara. Anda dapat menggunakan Estimasi Area.');
       });
 
     return () => {
@@ -242,7 +242,7 @@ function PlacesAutocompleteBox({ originLat, originLng, onPlaceChosen }: PlacesSe
           if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('OVER_QUERY_LIMIT') || msg.includes('429')) {
             window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
           }
-          setErrorMsg('Pencarian alamat otomatis sedang tidak tersedia. Gunakan pilihan titik GPS atau DEMO.');
+          setErrorMsg('Pencarian alamat otomatis sedang tidak tersedia. Gunakan pilihan titik GPS atau Estimasi Area.');
         });
     }, 320);
 
@@ -355,7 +355,7 @@ export function GoogleMapsDistancePicker({
     if (quotaExceeded && mode === 'live') {
       setMode('demo');
       setStatusError(
-        'Google Maps sedang mencapai batas kuota. Beralih sementara ke simulasi jarak DEMO agar alur booking tetap dapat diuji.'
+        'Google Maps sedang mencapai batas kuota. Beralih sementara ke Estimasi Area agar pemesanan tetap dapat dilanjutkan.'
       );
     }
   }, [quotaExceeded, mode]);
@@ -377,7 +377,7 @@ export function GoogleMapsDistancePicker({
         locationMode: 'demo',
         distanceMode: 'demo_simulation',
         distanceKm: est.distanceKm,
-        durationText: `${est.durationMinutes} menit (Simulasi DEMO)`,
+        durationText: `${est.durationMinutes} menit (Estimasi Area)`,
         inRange: fee.inRange,
         deliveryFee: fee.fee,
         rangeLabel: fee.label,
@@ -388,7 +388,7 @@ export function GoogleMapsDistancePicker({
 
   const handleUseMyLocation = () => {
     if (!navigator.geolocation) {
-      setStatusError('Browser Anda tidak mendukung akses GPS. Silakan pilih alamat manual atau titik DEMO.');
+      setStatusError('Browser Anda tidak mendukung akses GPS. Silakan pilih alamat manual atau area terdekat di bawah.');
       return;
     }
 
@@ -419,7 +419,7 @@ export function GoogleMapsDistancePicker({
         setGpsLoading(false);
         if (geoErr.code === geoErr.PERMISSION_DENIED) {
           setStatusError(
-            'Izin lokasi GPS ditolak. Gunakan pencarian alamat manual atau pilih titik contoh DEMO di bawah.'
+            'Izin lokasi GPS ditolak. Gunakan pencarian alamat manual atau pilih area terdekat di bawah.'
           );
         } else {
           setStatusError('Gagal membaca lokasi GPS. Silakan coba lagi atau gunakan alamat manual.');
@@ -501,7 +501,7 @@ export function GoogleMapsDistancePicker({
             aria-selected={mode === 'live'}
             onClick={() => {
               if (!canUseLiveMaps) {
-                setStatusError('Mode Google Maps live belum aktif atau kuota habis. Gunakan Mode DEMO.');
+                setStatusError('Mode Google Maps live belum aktif atau kuota habis. Silakan pilih Estimasi Area.');
                 return;
               }
               setMode('live');
@@ -525,14 +525,14 @@ export function GoogleMapsDistancePicker({
               mode === 'demo' ? 'bg-[#4B2B1E] text-[#FFF0E3]' : 'text-[#4B2B1E]/75'
             }`}
           >
-            Simulasi DEMO
+            Estimasi Area
           </button>
         </div>
 
         <span className="text-xs text-[#765546]">
           {mode === 'live'
-            ? 'Rute kendaraan via Google Maps Routes API'
-            : 'Mode simulasi — bukan hasil rute Google Maps live'}
+            ? 'Rute kendaraan via Google Maps'
+            : 'Pilih titik area terdekat di Blitar dan sekitarnya'}
         </span>
       </div>
 
@@ -643,10 +643,10 @@ export function GoogleMapsDistancePicker({
         <div className="space-y-4 p-5 rounded-2xl bg-[#FFF8F1] border border-[#D8B84E]/50">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#B6382B] uppercase tracking-wider">
-              Simulasi Jarak — Mode DEMO
+              Pilih Area Terdekat
             </p>
             <span className="text-[11px] text-[#765546]">
-              Estimasi jarak contoh (bukan rute Google Maps live)
+              Estimasi jarak area Blitar &amp; sekitarnya
             </span>
           </div>
 
@@ -723,7 +723,7 @@ export function GoogleMapsDistancePicker({
             <span className="text-[11px] font-medium text-[#765546]">
               {value.distanceMode === 'live_google_maps'
                 ? 'Hasil Rute Google Maps'
-                : 'Simulasi DEMO'}
+                : 'Estimasi Area'}
             </span>
           </div>
 

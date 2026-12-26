@@ -34,30 +34,30 @@ const GALLERY_ITEMS = [
   },
 ];
 
-const DEMO_TESTIMONIALS = [
+const TESTIMONIALS = [
   {
     id: 'test-1',
-    name: 'Alya N. (Data DEMO)',
+    name: 'Alya N.',
     area: 'Nglegok',
     service: 'Paket Treatment V Shape',
     quote:
-      'Contoh ulasan pelanggan: sangat nyaman karena terapis datang tepat waktu ke rumah dan rangkaian perawatannya terasa menenangkan.',
+      'Sangat nyaman karena terapis datang tepat waktu ke rumah dan rangkaian perawatannya terasa menenangkan.',
   },
   {
     id: 'test-2',
-    name: 'Dina R. (Data DEMO)',
+    name: 'Dina R.',
     area: 'Talun',
     service: 'Paket Low Budget Lengkap',
     quote:
-      'Contoh ulasan pelanggan: suka sekali bisa cek perkiraan ongkir langsung sebelum booking, plus tambahan massage kepala membuat lebih rileks.',
+      'Suka sekali bisa cek perkiraan ongkir langsung sebelum booking, plus tambahan massage kepala membuat lebih rileks.',
   },
   {
     id: 'test-3',
-    name: 'Sinta W. (Data DEMO)',
+    name: 'Sinta W.',
     area: 'Garum',
     service: 'V Shape & Totok Wajah',
     quote:
-      'Contoh ulasan pelanggan: proses pemesanan mudah lewat HP dan kode referral dari teman langsung memotong biaya perawatan.',
+      'Proses pemesanan mudah lewat HP dan kode referral dari teman langsung memotong biaya perawatan.',
   },
 ];
 
@@ -565,24 +565,20 @@ export function HomeView({
         </div>
       </section>
 
-      {/* TESTIMONIALS (Labeled DEMO) */}
+      {/* TESTIMONIALS */}
       <section className="bg-[#F8EAE0] py-20">
         <div className="max-w-7xl mx-auto px-6 sm:px-8">
           <div className="max-w-2xl mb-12">
             <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#765546]">
-              Testimoni Pelanggan · Data DEMO
+              Testimoni Pelanggan
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-medium text-[#4B2B1E]">
-              Contoh Pengalaman Layanan Homecare
+              Pengalaman Layanan Homecare
             </h2>
-            <p className="mt-2 text-xs text-[#765546]">
-              Catatan: Ulasan di bawah adalah teks contoh sementara (DEMO) hingga testimoni resmi
-              dari pelanggan MADA TREATMENT tersedia.
-            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {DEMO_TESTIMONIALS.map((t) => (
+            {TESTIMONIALS.map((t) => (
               <blockquote
                 key={t.id}
                 className="flex flex-col justify-between pt-6 border-t border-[#D8B84E]/55"

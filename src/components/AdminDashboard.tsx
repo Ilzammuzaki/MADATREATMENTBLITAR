@@ -960,7 +960,7 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
                         {selectedBooking.distanceKm.toFixed(1)} km · {selectedBooking.durationText} (
                         {selectedBooking.distanceMode === 'live_google_maps'
                           ? 'Google Maps'
-                          : 'Simulasi DEMO'}
+                          : 'Estimasi Area'}
                         )
                       </p>
                     </div>
@@ -1436,19 +1436,6 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
                           />
                           <span>Aktif di Katalog</span>
                         </label>
-                        <label className="inline-flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(editingTreatment.isDemoPrice)}
-                            onChange={(e) =>
-                              setEditingTreatment({
-                                ...editingTreatment,
-                                isDemoPrice: e.target.checked,
-                              })
-                            }
-                          />
-                          <span>Tandai Harga DEMO</span>
-                        </label>
                       </div>
                       <div className="flex justify-end gap-2 pt-3">
                         <button
@@ -1835,8 +1822,7 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
               <div>
                 <h2 className="font-serif text-2xl font-medium">Lokasi Pusat &amp; Tarif Ongkir</h2>
                 <p className="text-[#765546] mt-0.5">
-                  Konfigurasi awal melayani area Blitar dan sekitarnya (titik koordinat awal DEMO)
-                  hingga koordinat resmi ditentukan pemilik.
+                  Konfigurasi titik layanan dan tarif ongkir area Blitar dan sekitarnya.
                 </p>
               </div>
 
@@ -1989,15 +1975,7 @@ export function AdminDashboard({ onExit, onCatalogMutated }: AdminDashboardProps
                 ))}
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-[#4B2B1E]/10">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={settings.isDemoConfig}
-                    onChange={(e) => setSettings({ ...settings, isDemoConfig: e.target.checked })}
-                  />
-                  <span>Tandai konfigurasi ongkir sebagai DEMO</span>
-                </label>
+              <div className="flex items-center justify-end pt-4 border-t border-[#4B2B1E]/10">
                 <button
                   type="submit"
                   className="px-6 py-2.5 text-xs font-semibold text-white bg-[#B6382B] rounded-full cursor-pointer"

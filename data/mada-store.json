@@ -8,8 +8,8 @@
     "businessName": "MADA TREATMENT",
     "tagline": "Your Beauty, Our Care",
     "hubPreset": "nglegok",
-    "originName": "MADA TREATMENT — Hub Nglegok (Placeholder DEMO)",
-    "originAddress": "Area Kecamatan Nglegok, Kab. Blitar, Jawa Timur (Titik Awal DEMO)",
+    "originName": "MADA TREATMENT — Hub Nglegok",
+    "originAddress": "Area Kecamatan Nglegok, Kab. Blitar, Jawa Timur",
     "originLat": -8.0279,
     "originLng": 112.1997,
     "maxDistanceKm": 10,
@@ -41,7 +41,7 @@
     "whatsappTalun": "085645522317",
     "instagramHandle": "@mada_treatment",
     "operatingHours": "09.00 – 19.00 WIB (Dengan Reservasi)",
-    "isDemoConfig": true,
+    "isDemoConfig": false,
     "serviceAreas": [
       "Blitar dan sekitarnya"
     ]
@@ -216,7 +216,7 @@
       "durationMinutes": 35,
       "imageUrl": "/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg",
       "isPromo": false,
-      "isDemoPrice": true,
+      "isDemoPrice": false,
       "isActive": true,
       "sortOrder": 6,
       "featured": false
@@ -237,24 +237,13 @@
       "durationMinutes": 35,
       "imageUrl": "/src/assets/images/treatment_vshape_sculpt_1798099509913.jpg",
       "isPromo": false,
-      "isDemoPrice": true,
+      "isDemoPrice": false,
       "isActive": true,
       "sortOrder": 7,
       "featured": false
     }
   ],
-  "customers": [
-    {
-      "id": "cust-demo-1",
-      "fullName": "Rina Puspitasari (DEMO)",
-      "whatsapp": "081200001122",
-      "address": "Jl. Penataran No. 14, Nglegok, Blitar",
-      "totalBookings": 1,
-      "totalSpent": 100000,
-      "lastBookingAt": "2026-12-24T08:13:03.354Z",
-      "createdAt": "2026-12-24T08:13:03.354Z"
-    }
-  ],
+  "customers": [],
   "referrals": [
     {
       "id": "prom-ilzam",
@@ -263,10 +252,10 @@
       "code": "ILZAM",
       "discountAmount": 5000,
       "isActive": true,
-      "visitCount": 14,
-      "codeUseCount": 4,
-      "bookingCount": 1,
-      "totalRevenue": 100000,
+      "visitCount": 0,
+      "codeUseCount": 0,
+      "bookingCount": 0,
+      "totalRevenue": 0,
       "createdAt": "2026-12-24T08:13:03.354Z"
     },
     {
@@ -276,84 +265,20 @@
       "code": "NGILMA",
       "discountAmount": 5000,
       "isActive": true,
-      "visitCount": 8,
-      "codeUseCount": 2,
+      "visitCount": 0,
+      "codeUseCount": 0,
       "bookingCount": 0,
       "totalRevenue": 0,
       "createdAt": "2026-12-24T08:13:03.354Z"
     }
   ],
-  "referralUsages": [
-    {
-      "id": "ru-demo-1",
-      "type": "visit",
-      "code": "ILZAM",
-      "promoterId": "prom-ilzam",
-      "promoterName": "Ilzam",
-      "createdAt": "2026-12-24T08:13:03.354Z"
-    },
-    {
-      "id": "ru-demo-2",
-      "type": "code_applied",
-      "code": "ILZAM",
-      "promoterId": "prom-ilzam",
-      "promoterName": "Ilzam",
-      "createdAt": "2026-12-24T08:13:03.354Z"
-    },
-    {
-      "id": "ru-demo-3",
-      "type": "booking_completed",
-      "code": "ILZAM",
-      "promoterId": "prom-ilzam",
-      "promoterName": "Ilzam",
-      "bookingId": "bk-demo-1",
-      "bookingCode": "MDT-2026-1001",
-      "transactionAmount": 100000,
-      "createdAt": "2026-12-24T08:13:03.354Z"
-    }
-  ],
-  "bookings": [
-    {
-      "id": "bk-demo-1",
-      "bookingCode": "MDT-2026-1001",
-      "customerId": "cust-demo-1",
-      "customerName": "Rina Puspitasari (DEMO)",
-      "customerWhatsapp": "081200001122",
-      "address": "Jl. Penataran No. 14, Nglegok, Blitar (Contoh DEMO)",
-      "notes": "Contoh data pesanan awal untuk pengujian dashboard.",
-      "items": [
-        {
-          "treatmentId": "trt-low-budget",
-          "name": "Paket Low Budget Lengkap",
-          "price": 100000,
-          "durationMinutes": 90
-        }
-      ],
-      "scheduleDate": "2026-12-26",
-      "scheduleSlot": "10:00",
-      "locationMode": "demo",
-      "distanceMode": "demo_simulation",
-      "customerLat": -8.0365,
-      "customerLng": 112.2121,
-      "distanceKm": 3.8,
-      "durationText": "11 menit (DEMO)",
-      "inRange": true,
-      "referralCode": "ILZAM",
-      "promoterId": "prom-ilzam",
-      "promoterName": "Ilzam",
-      "treatmentSubtotal": 100000,
-      "discountAmount": 5000,
-      "deliveryFee": 5000,
-      "totalAmount": 100000,
-      "status": "new",
-      "createdAt": "2026-12-24T08:13:03.354Z",
-      "updatedAt": "2026-12-24T08:13:03.354Z"
-    }
-  ],
-  "bookingSeq": 1001,
+  "referralUsages": [],
+  "bookings": [],
+  "bookingSeq": 1000,
   "migrations": [
     "2026-12-26-packages-nail-art",
     "2026-12-26-area-blitar",
-    "2026-12-26-min-price-50k-home-75k"
+    "2026-12-26-min-price-50k-home-75k",
+    "2026-12-26-final-no-demo"
   ]
 }

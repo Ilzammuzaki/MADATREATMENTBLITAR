@@ -123,12 +123,6 @@ export function TreatmentsView({
                         ? 'Paket'
                         : 'Satuan'}
                     </span>
-                    {item.isDemoPrice && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-[#B6382B]">DEMO</span>
-                      </>
-                    )}
                   </div>
 
                   <h2 className="mt-2 font-serif text-2xl font-medium text-[#4B2B1E]">

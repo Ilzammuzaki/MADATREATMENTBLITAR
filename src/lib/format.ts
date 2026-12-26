@@ -70,52 +70,52 @@ export const NAIL_ART_GALLERY = [
   },
 ];
 
-// Landmarks solely for clearly-labeled MODE DEMO simulation when Maps API / GPS is unavailable
+// Preset service-area landmarks for quick distance estimation when live Maps / GPS is unavailable
 export const DEMO_LANDMARKS: DemoLandmark[] = [
   {
     id: 'lm-nglegok-pasar',
-    name: 'Dekat Pasar Nglegok (DEMO)',
+    name: 'Dekat Pasar Nglegok',
     area: 'Nglegok',
     lat: -8.0294,
     lng: 112.2036,
-    address: 'Sekitar Pasar Nglegok, Kab. Blitar (Simulasi DEMO)',
+    address: 'Sekitar Pasar Nglegok, Kab. Blitar',
     note: 'Estimasi dekat (~0–3 km, Gratis Ongkir)',
   },
   {
     id: 'lm-penataran',
-    name: 'Area Desa Penataran (DEMO)',
+    name: 'Area Desa Penataran',
     area: 'Nglegok',
     lat: -8.0172,
     lng: 112.2099,
-    address: 'Jl. Raya Penataran, Nglegok, Blitar (Simulasi DEMO)',
+    address: 'Jl. Raya Penataran, Nglegok, Blitar',
     note: 'Estimasi dekat (~2–4 km)',
   },
   {
     id: 'lm-modangan',
-    name: 'Area Modangan / Garum (DEMO)',
+    name: 'Area Modangan / Garum',
     area: 'Garum / Nglegok',
     lat: -8.0468,
     lng: 112.2282,
-    address: 'Kawasan Modangan, Kab. Blitar (Simulasi DEMO)',
+    address: 'Kawasan Modangan, Kab. Blitar',
     note: 'Estimasi sedang (~4–6 km)',
   },
   {
     id: 'lm-blitar-kota',
-    name: 'Pusat Kota Blitar (DEMO)',
+    name: 'Pusat Kota Blitar',
     area: 'Blitar Kota',
     lat: -8.0955,
     lng: 112.1609,
-    address: 'Alun-Alun Kota Blitar (Simulasi DEMO)',
-    note: 'Estimasi ~8–10 km tergantung hub',
+    address: 'Alun-Alun Kota Blitar',
+    note: 'Estimasi ~8–10 km tergantung titik layanan',
   },
   {
     id: 'lm-talun-pusat',
-    name: 'Area Kecamatan Talun (DEMO)',
+    name: 'Area Kecamatan Talun',
     area: 'Talun',
     lat: -8.0977,
     lng: 112.2747,
-    address: 'Jl. Raya Talun, Kab. Blitar (Simulasi DEMO)',
-    note: 'Cocok untuk uji jangkauan jauh / Hub Talun',
+    address: 'Jl. Raya Talun, Kab. Blitar',
+    note: 'Area layanan Blitar timur / Hub Talun',
   },
 ];
 

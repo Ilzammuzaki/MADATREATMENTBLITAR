@@ -70,12 +70,6 @@ export function PromoView({ treatments, onBookPromo, onNavigate }: PromoViewProp
                     <span>{promo.promoLabel || 'Promo Paket'}</span>
                     <span aria-hidden="true">·</span>
                     <span>{promo.durationMinutes} menit</span>
-                    {promo.isDemoPrice && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>DEMO</span>
-                      </>
-                    )}
                   </div>
                   <h2 className="mt-3 font-serif text-3xl sm:text-4xl font-medium">
                     {promo.name}
@@ -165,8 +159,8 @@ export function PromoView({ treatments, onBookPromo, onNavigate }: PromoViewProp
           </h2>
           <p className="mt-2 text-sm text-[#4B2B1E]/75 leading-relaxed">
             Masukkan kode dari promotor resmi seperti <span className="font-mono font-semibold">ILZAM</span>{' '}
-            atau <span className="font-mono font-semibold">NGILMA</span> (data contoh DEMO) saat
-            melakukan booking untuk mendapatkan potongan biaya treatment.
+            atau <span className="font-mono font-semibold">NGILMA</span> saat melakukan booking
+            untuk mendapatkan potongan biaya treatment.
           </p>
         </div>
         <button

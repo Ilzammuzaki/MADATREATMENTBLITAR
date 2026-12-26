@@ -260,7 +260,7 @@ export function BookingView({
       `Treatment: ${confirmedBooking.items.map((i) => i.name).join(', ')}`,
       `Jadwal: ${formatDateId(confirmedBooking.scheduleDate)} · ${confirmedBooking.scheduleSlot} WIB`,
       `Alamat: ${confirmedBooking.address}`,
-      `Jarak: ${confirmedBooking.distanceKm.toFixed(1)} km (${confirmedBooking.distanceMode === 'live_google_maps' ? 'Google Maps' : 'DEMO'})`,
+      `Jarak: ${confirmedBooking.distanceKm.toFixed(1)} km (${confirmedBooking.distanceMode === 'live_google_maps' ? 'Google Maps' : 'Estimasi Area'})`,
       confirmedBooking.referralCode
         ? `Referral: ${confirmedBooking.referralCode} (${confirmedBooking.promoterName})`
         : '',
@@ -473,7 +473,6 @@ export function BookingView({
                           </p>
                           <p className="text-xs text-[#765546] mt-0.5">
                             {t.durationMinutes} menit
-                            {t.isDemoPrice ? ' · Harga DEMO' : ''}
                           </p>
                         </div>
                         <span
@@ -770,7 +769,7 @@ export function BookingView({
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#765546]">
-                    Jarak Perjalanan ({locationResult?.distanceMode === 'live_google_maps' ? 'Google Maps' : 'DEMO'})
+                    Jarak Perjalanan ({locationResult?.distanceMode === 'live_google_maps' ? 'Google Maps' : 'Estimasi Area'})
                   </span>
                   <span className="font-mono tabular-nums">
                     {locationResult ? `${locationResult.distanceKm.toFixed(1)} km` : '—'}

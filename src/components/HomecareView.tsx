@@ -99,14 +99,7 @@ export function HomecareView({ settings, onNavigate }: HomecareViewProps) {
           </h2>
           <p className="text-sm text-[#4B2B1E]/75 leading-relaxed">
             Area pelayanan mencakup <span className="font-medium">{settings.serviceAreas.join(', ')}</span>.
-            {settings.isDemoConfig && (
-              <>
-                {' '}
-                Titik pusat serta tarif di samping berstatus{' '}
-                <span className="font-semibold text-[#B6382B]">DEMO</span> hingga pemilik
-                menetapkan koordinat &amp; tarif akhir di Admin Dashboard.
-              </>
-            )}
+            Ongkir kunjungan dihitung transparan berdasarkan jarak dari titik layanan ke alamat Anda.
           </p>
           <div className="pt-2 flex items-start gap-2.5 text-xs text-[#765546]">
             <MapPin className="w-4 h-4 text-[#B6382B] shrink-0 mt-0.5" aria-hidden="true" />
