@@ -68,10 +68,31 @@ export function HomeView({
   onSelectTreatmentToBook,
   onOpenTreatmentDetail,
 }: HomeViewProps) {
+  const HERO_PRIORITY_SLUGS = [
+    'paket-v-shape',
+    'paket-massage-kepala',
+    'paket-treatment-nail-art',
+  ];
+  const HERO_SHORT_DESC: Record<string, string> = {
+    'paket-v-shape': 'Paket V Shape',
+    'paket-massage-kepala': 'Paket Massage Kepala',
+    'paket-treatment-nail-art': 'Paket Treatment & Nail Art',
+  };
+
   const eligibleTreatments = treatments.filter((t) => t.isActive && t.price >= 50000);
-  const homePromos = treatments.filter((t) => t.isActive && t.price >= 75000 && t.featured);
+  const homePromos = treatments
+    .filter((t) => t.isActive && t.price >= 75000 && t.featured)
+    .sort((a, b) => {
+      const ia = HERO_PRIORITY_SLUGS.indexOf(a.slug);
+      const ib = HERO_PRIORITY_SLUGS.indexOf(b.slug);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return a.sortOrder - b.sortOrder;
+    });
   const heroPromos = homePromos.slice(0, 2);
   const gridPromos = homePromos.slice(2);
+  const heroStripItems = homePromos.slice(0, 3);
 
   return (
     <div className="editorial-fade-in">
@@ -109,16 +130,35 @@ export function HomeView({
               </button>
             </div>
 
-            <div className="pt-4 border-t border-[#D8B84E]/40 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#765546]">
-              {homePromos.slice(0, 3).map((item, idx) => (
-                <span key={item.id} className="inline-flex items-center gap-x-5">
-                  {idx > 0 && <span aria-hidden="true">·</span>}
-                  <span>
-                    {item.name} {formatRupiah(item.price)}
-                  </span>
-                </span>
-              ))}
-              {homePromos.length === 0 && <span>Promo pilihan mulai Rp75.000</span>}
+            <div className="pt-4 border-t border-[#D8B84E]/40 space-y-2.5">
+              {heroStripItems.length > 0 ? (
+                heroStripItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectTreatmentToBook(item)}
+                    className="w-full text-left flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px] leading-snug text-[#4B2B1E]/85 hover:text-[#B6382B] transition-colors cursor-pointer group"
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-[#B6382B] shrink-0 self-center"
+                      aria-hidden="true"
+                    />
+                    {item.originalPrice && (
+                      <span className="font-mono text-xs line-through decoration-[#B6382B]/70 text-[#765546] tabular-nums">
+                        {formatRupiah(item.originalPrice)}
+                      </span>
+                    )}
+                    <span className="font-mono font-semibold text-[#B6382B] tabular-nums">
+                      {formatRupiah(item.price)}
+                    </span>
+                    <span className="text-[#765546] group-hover:text-[#4B2B1E]">
+                      {HERO_SHORT_DESC[item.slug] || item.name}
+                    </span>
+                  </button>
+                ))
+              ) : (
+                <p className="text-xs text-[#765546]">Promo pilihan mulai Rp75.000</p>
+              )}
             </div>
           </div>
 

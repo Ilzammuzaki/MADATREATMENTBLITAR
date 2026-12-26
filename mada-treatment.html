@@ -129,6 +129,7 @@
     --font-weight-semibold: 600;
     --tracking-wide: .025em;
     --tracking-wider: .05em;
+    --leading-snug: 1.375;
     --leading-relaxed: 1.625;
     --radius-sm: .25rem;
     --radius-lg: .5rem;
@@ -1146,6 +1147,10 @@
     margin-block-end: calc(calc(var(--spacing) * 20) * calc(1 - var(--tw-space-y-reverse)));
   }
 
+  .gap-x-2 {
+    column-gap: calc(var(--spacing) * 2);
+  }
+
   .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
   }
@@ -1160,6 +1165,14 @@
 
   .gap-x-10 {
     column-gap: calc(var(--spacing) * 10);
+  }
+
+  .gap-y-0 {
+    row-gap: 0;
+  }
+
+  .gap-y-0\.5 {
+    row-gap: calc(var(--spacing) * .5);
   }
 
   .gap-y-1 {
@@ -1192,6 +1205,10 @@
 
   :where(.divide-\[\#4B2B1E\]\/10 > :not(:last-child)) {
     border-color: oklab(32.6297% .0386827 .0356796 / .1);
+  }
+
+  .self-center {
+    align-self: center;
   }
 
   .self-start {
@@ -1845,6 +1862,10 @@
     font-size: 11px;
   }
 
+  .text-\[13px\] {
+    font-size: 13px;
+  }
+
   .text-\[15\.5px\] {
     font-size: 15.5px;
   }
@@ -1889,6 +1910,11 @@
   .leading-relaxed {
     --tw-leading: var(--leading-relaxed);
     line-height: var(--leading-relaxed);
+  }
+
+  .leading-snug {
+    --tw-leading: var(--leading-snug);
+    line-height: var(--leading-snug);
   }
 
   .font-medium {
@@ -2073,6 +2099,10 @@
     text-decoration-line: underline;
   }
 
+  .decoration-\[\#B6382B\]\/70 {
+    text-decoration-color: oklab(52.5096% .143134 .0811399 / .7);
+  }
+
   .decoration-\[\#DDA878\]\/50 {
     text-decoration-color: oklab(76.9874% .0403169 .0793437 / .5);
   }
@@ -2185,6 +2215,12 @@
     transition-duration: .5s;
   }
 
+  @media (hover: hover) {
+    :is(:where(.group):hover .group-hover\:text-\[\#4B2B1E\]) {
+      color: #4b2b1e;
+    }
+  }
+
   .placeholder\:text-\[\#9A7B6D\]::placeholder {
     color: #9a7b6d;
   }
@@ -2256,6 +2292,10 @@
 
     .hover\:text-\[\#962C21\]:hover {
       color: #962c21;
+    }
+
+    .hover\:text-\[\#B6382B\]:hover {
+      color: #b6382b;
     }
 
     .hover\:text-amber-800:hover {
@@ -16619,10 +16659,28 @@ var DEMO_TESTIMONIALS = [
 	}
 ];
 function HomeView({ treatments, settings, onNavigate, onSelectTreatmentToBook, onOpenTreatmentDetail }) {
+	const HERO_PRIORITY_SLUGS = [
+		"paket-v-shape",
+		"paket-massage-kepala",
+		"paket-treatment-nail-art"
+	];
+	const HERO_SHORT_DESC = {
+		"paket-v-shape": "Paket V Shape",
+		"paket-massage-kepala": "Paket Massage Kepala",
+		"paket-treatment-nail-art": "Paket Treatment & Nail Art"
+	};
 	const eligibleTreatments = treatments.filter((t) => t.isActive && t.price >= 5e4);
-	const homePromos = treatments.filter((t) => t.isActive && t.price >= 75e3 && t.featured);
+	const homePromos = treatments.filter((t) => t.isActive && t.price >= 75e3 && t.featured).sort((a, b) => {
+		const ia = HERO_PRIORITY_SLUGS.indexOf(a.slug);
+		const ib = HERO_PRIORITY_SLUGS.indexOf(b.slug);
+		if (ia >= 0 && ib >= 0) return ia - ib;
+		if (ia >= 0) return -1;
+		if (ib >= 0) return 1;
+		return a.sortOrder - b.sortOrder;
+	});
 	const heroPromos = homePromos.slice(0, 2);
 	const gridPromos = homePromos.slice(2);
+	const heroStripItems = homePromos.slice(0, 3);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "editorial-fade-in",
 		children: [
@@ -16669,19 +16727,34 @@ function HomeView({ treatments, settings, onNavigate, onSelectTreatmentToBook, o
 									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Explore Treatment" })
 								})]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "pt-4 border-t border-[#D8B84E]/40 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#765546]",
-								children: [homePromos.slice(0, 3).map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "inline-flex items-center gap-x-5",
-									children: [idx > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										"aria-hidden": "true",
-										children: "·"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-										item.name,
-										" ",
-										formatRupiah(item.price)
-									] })]
-								}, item.id)), homePromos.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Promo pilihan mulai Rp75.000" })]
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "pt-4 border-t border-[#D8B84E]/40 space-y-2.5",
+								children: heroStripItems.length > 0 ? heroStripItems.map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => onSelectTreatmentToBook(item),
+									className: "w-full text-left flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px] leading-snug text-[#4B2B1E]/85 hover:text-[#B6382B] transition-colors cursor-pointer group",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "w-1.5 h-1.5 rounded-full bg-[#B6382B] shrink-0 self-center",
+											"aria-hidden": "true"
+										}),
+										item.originalPrice && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "font-mono text-xs line-through decoration-[#B6382B]/70 text-[#765546] tabular-nums",
+											children: formatRupiah(item.originalPrice)
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "font-mono font-semibold text-[#B6382B] tabular-nums",
+											children: formatRupiah(item.price)
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[#765546] group-hover:text-[#4B2B1E]",
+											children: HERO_SHORT_DESC[item.slug] || item.name
+										})
+									]
+								}, item.id)) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[#765546]",
+									children: "Promo pilihan mulai Rp75.000"
+								})
 							})
 						]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
