@@ -21722,6 +21722,25 @@ var STEP_LABELS = [
 		label: "Konfirmasi"
 	}
 ];
+function buildBookingWaMessage(booking) {
+	return [
+		`Halo MADA TREATMENT (Ngilma Fadqia), saya mengonfirmasi pesanan homecare:`,
+		`ID Pesanan: ${booking.bookingCode}`,
+		`Nama: ${booking.customerName}`,
+		`No. WA: ${booking.customerWhatsapp}`,
+		`Treatment: ${booking.items.map((i) => i.name).join(", ")}`,
+		`Jadwal: ${formatDateId(booking.scheduleDate)} · ${booking.scheduleSlot} WIB`,
+		`Alamat: ${booking.address}`,
+		booking.notes ? `Catatan: ${booking.notes}` : "",
+		`Jarak: ${booking.distanceKm.toFixed(1)} km (${booking.distanceMode === "live_google_maps" ? "Google Maps" : "Estimasi Area"})`,
+		booking.referralCode ? `Referral: ${booking.referralCode} (${booking.promoterName})` : "",
+		`Subtotal Treatment: ${formatRupiah(booking.treatmentSubtotal)}`,
+		booking.discountAmount > 0 ? `Diskon Referral: - ${formatRupiah(booking.discountAmount)}` : "",
+		`Ongkir Kunjungan: ${booking.deliveryFee === 0 ? "Gratis" : formatRupiah(booking.deliveryFee)}`,
+		`Total Pembayaran: ${formatRupiah(booking.totalAmount)}`,
+		`Mohon konfirmasi jadwalnya, terima kasih.`
+	].filter(Boolean).join("\n");
+}
 function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selectedTreatmentIds, onChangeSelectedTreatmentIds, activeReferral, onChangeActiveReferral, onBookingCreated }) {
 	const [step, setStep] = import_react.useState(1);
 	const [scheduleDate, setScheduleDate] = import_react.useState(getTomorrowIso());
@@ -21739,6 +21758,14 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 	const [submitting, setSubmitting] = import_react.useState(false);
 	const [submitError, setSubmitError] = import_react.useState(null);
 	const [confirmedBooking, setConfirmedBooking] = import_react.useState(null);
+	const [waRedirectState, setWaRedirectState] = import_react.useState("idle");
+	const redirectTimerRef = import_react.useRef(null);
+	const ngilmaWhatsapp = settings.whatsappNglegok?.trim() || "085649779534";
+	import_react.useEffect(() => {
+		return () => {
+			if (redirectTimerRef.current !== null) window.clearTimeout(redirectTimerRef.current);
+		};
+	}, []);
 	import_react.useEffect(() => {
 		if (locationResult?.address && address.trim().length < 5) setAddress(locationResult.address);
 	}, [locationResult, address]);
@@ -21857,13 +21884,35 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 				durationText: locationResult.durationText,
 				referralCode: activeReferral?.valid ? activeReferral.code : void 0
 			});
+			const waUrl = buildWhatsappUrl(ngilmaWhatsapp, buildBookingWaMessage(res.booking));
 			setConfirmedBooking(res.booking);
+			setWaRedirectState("redirecting");
 			onBookingCreated(res.booking);
 			onChangeSelectedTreatmentIds([]);
 			window.scrollTo({
 				top: 0,
 				behavior: "smooth"
 			});
+			if (redirectTimerRef.current !== null) window.clearTimeout(redirectTimerRef.current);
+			redirectTimerRef.current = window.setTimeout(() => {
+				redirectTimerRef.current = null;
+				setWaRedirectState("done");
+				let inIframe = false;
+				try {
+					inIframe = window.self !== window.top;
+				} catch {
+					inIframe = true;
+				}
+				if (inIframe) {
+					const link = document.createElement("a");
+					link.href = waUrl;
+					link.target = "_blank";
+					link.rel = "noopener noreferrer";
+					document.body.appendChild(link);
+					link.click();
+					document.body.removeChild(link);
+				} else window.location.assign(waUrl);
+			}, 450);
 		} catch (err) {
 			setSubmitError(err instanceof Error ? err.message : "Gagal menyimpan booking.");
 		} finally {
@@ -21871,18 +21920,7 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 		}
 	};
 	if (confirmedBooking) {
-		const waText = [
-			`Halo MADA TREATMENT, saya telah mengirim booking homecare:`,
-			`ID Pesanan: ${confirmedBooking.bookingCode}`,
-			`Nama: ${confirmedBooking.customerName}`,
-			`Treatment: ${confirmedBooking.items.map((i) => i.name).join(", ")}`,
-			`Jadwal: ${formatDateId(confirmedBooking.scheduleDate)} · ${confirmedBooking.scheduleSlot} WIB`,
-			`Alamat: ${confirmedBooking.address}`,
-			`Jarak: ${confirmedBooking.distanceKm.toFixed(1)} km (${confirmedBooking.distanceMode === "live_google_maps" ? "Google Maps" : "Estimasi Area"})`,
-			confirmedBooking.referralCode ? `Referral: ${confirmedBooking.referralCode} (${confirmedBooking.promoterName})` : "",
-			`Total: ${formatRupiah(confirmedBooking.totalAmount)}`,
-			`Mohon konfirmasi jadwalnya, terima kasih.`
-		].filter(Boolean).join("\n");
+		const waText = buildBookingWaMessage(confirmedBooking);
 		return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 			className: "editorial-fade-in max-w-3xl mx-auto px-6 sm:px-8 py-16",
 			children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -21912,6 +21950,29 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 										className: "font-mono font-semibold text-[#4B2B1E]",
 										children: confirmedBooking.bookingCode
 									})
+								]
+							}),
+							waRedirectState === "redirecting" && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "inline-flex items-center justify-center gap-2 text-xs font-medium text-[#B6382B] pt-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, {
+									className: "w-3.5 h-3.5 animate-spin",
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+									"Mengalihkan otomatis ke WhatsApp Ngilma Fadqia (",
+									ngilmaWhatsapp,
+									")..."
+								] })]
+							}),
+							waRedirectState === "done" && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-xs text-[#765546] pt-1",
+								children: [
+									"Jika aplikasi WhatsApp belum terbuka otomatis, silakan tekan tombol",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-semibold text-[#4B2B1E]",
+										children: "Kirim ke WA Ngilma Fadqia"
+									}),
+									" di bawah."
 								]
 							})
 						]
@@ -22036,7 +22097,7 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-								href: buildWhatsappUrl(settings.whatsappNglegok, waText),
+								href: buildWhatsappUrl(ngilmaWhatsapp, waText),
 								target: "_blank",
 								rel: "noopener noreferrer",
 								className: "inline-flex items-center justify-center gap-2 py-3.5 px-5 text-sm font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full transition-colors",
@@ -22044,8 +22105,8 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 									className: "w-4 h-4 shrink-0",
 									"aria-hidden": "true"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-									"WA Ngilma Fadqia (",
-									settings.whatsappNglegok,
+									"Kirim ke WA Ngilma Fadqia (",
+									ngilmaWhatsapp,
 									")"
 								] })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
@@ -22065,6 +22126,11 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => {
+								if (redirectTimerRef.current !== null) {
+									window.clearTimeout(redirectTimerRef.current);
+									redirectTimerRef.current = null;
+								}
+								setWaRedirectState("idle");
 								setConfirmedBooking(null);
 								setStep(1);
 								setScheduleSlot("");
@@ -22591,13 +22657,31 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 										})
 									]
 								}),
-								locationResult && !locationResult.inRange && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								locationResult && !locationResult.inRange ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "p-4 rounded-xl bg-[#FDF2F0] border border-[#B6382B]/35 text-xs text-[#962C21]",
 									children: [
 										"Lokasi berada di luar jangkauan otomatis (> ",
 										settings.maxDistanceKm,
 										" km). Tombol kirim dinonaktifkan; silakan hubungi WhatsApp untuk konsultasi jadwal khusus."
 									]
+								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "p-4 rounded-xl bg-[#FFF0E3] border border-[#D8B84E]/50 text-xs text-[#4B2B1E] flex items-start gap-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, {
+										className: "w-4 h-4 text-[#B6382B] shrink-0 mt-0.5",
+										"aria-hidden": "true"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+										"Setelah Anda menekan tombol konfirmasi, pesanan otomatis tersimpan dan langsung mengarahkan ke WhatsApp ",
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "font-semibold",
+											children: [
+												"Ngilma Fadqia (",
+												ngilmaWhatsapp,
+												")"
+											]
+										}),
+										" ",
+										"dengan rincian pesanan siap kirim."
+									] })]
 								})
 							]
 						}),
@@ -22629,7 +22713,13 @@ function BookingView({ treatments, settings, mapsApiKey, quotaExceeded, selected
 								onClick: () => void handleConfirmBooking(),
 								disabled: submitting || !locationResult?.inRange,
 								className: "inline-flex items-center gap-2 px-7 py-3 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] disabled:opacity-45 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed",
-								children: [submitting && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: submitting ? "Menyimpan..." : "Kirim Booking" })]
+								children: [submitting ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, {
+									className: "w-4 h-4 animate-spin",
+									"aria-hidden": "true"
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, {
+									className: "w-4 h-4",
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: submitting ? "Menyimpan..." : "Konfirmasi & Kirim ke WA" })]
 							})]
 						})
 					]

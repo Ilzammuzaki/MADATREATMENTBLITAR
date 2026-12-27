@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -55,6 +55,32 @@ const STEP_LABELS = [
   { num: 7, label: 'Konfirmasi' },
 ];
 
+function buildBookingWaMessage(booking: Booking): string {
+  return [
+    `Halo MADA TREATMENT (Ngilma Fadqia), saya mengonfirmasi pesanan homecare:`,
+    `ID Pesanan: ${booking.bookingCode}`,
+    `Nama: ${booking.customerName}`,
+    `No. WA: ${booking.customerWhatsapp}`,
+    `Treatment: ${booking.items.map((i) => i.name).join(', ')}`,
+    `Jadwal: ${formatDateId(booking.scheduleDate)} · ${booking.scheduleSlot} WIB`,
+    `Alamat: ${booking.address}`,
+    booking.notes ? `Catatan: ${booking.notes}` : '',
+    `Jarak: ${booking.distanceKm.toFixed(1)} km (${booking.distanceMode === 'live_google_maps' ? 'Google Maps' : 'Estimasi Area'})`,
+    booking.referralCode
+      ? `Referral: ${booking.referralCode} (${booking.promoterName})`
+      : '',
+    `Subtotal Treatment: ${formatRupiah(booking.treatmentSubtotal)}`,
+    booking.discountAmount > 0
+      ? `Diskon Referral: - ${formatRupiah(booking.discountAmount)}`
+      : '',
+    `Ongkir Kunjungan: ${booking.deliveryFee === 0 ? 'Gratis' : formatRupiah(booking.deliveryFee)}`,
+    `Total Pembayaran: ${formatRupiah(booking.totalAmount)}`,
+    `Mohon konfirmasi jadwalnya, terima kasih.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export function BookingView({
   treatments,
   settings,
@@ -86,6 +112,18 @@ export function BookingView({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
+  const [waRedirectState, setWaRedirectState] = useState<'idle' | 'redirecting' | 'done'>('idle');
+  const redirectTimerRef = useRef<number | null>(null);
+
+  const ngilmaWhatsapp = settings.whatsappNglegok?.trim() || '085649779534';
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   // Sync manual address field once GPS or autocomplete chooses an address
   useEffect(() => {
@@ -240,10 +278,40 @@ export function BookingView({
         durationText: locationResult.durationText,
         referralCode: activeReferral?.valid ? activeReferral.code : undefined,
       });
+      const waUrl = buildWhatsappUrl(
+        ngilmaWhatsapp,
+        buildBookingWaMessage(res.booking)
+      );
       setConfirmedBooking(res.booking);
+      setWaRedirectState('redirecting');
       onBookingCreated(res.booking);
       onChangeSelectedTreatmentIds([]);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+      redirectTimerRef.current = window.setTimeout(() => {
+        redirectTimerRef.current = null;
+        setWaRedirectState('done');
+        let inIframe = false;
+        try {
+          inIframe = window.self !== window.top;
+        } catch {
+          inIframe = true;
+        }
+        if (inIframe) {
+          const link = document.createElement('a');
+          link.href = waUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } else {
+          window.location.assign(waUrl);
+        }
+      }, 450);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Gagal menyimpan booking.');
     } finally {
@@ -253,22 +321,7 @@ export function BookingView({
 
 
   if (confirmedBooking) {
-    const waText = [
-      `Halo MADA TREATMENT, saya telah mengirim booking homecare:`,
-      `ID Pesanan: ${confirmedBooking.bookingCode}`,
-      `Nama: ${confirmedBooking.customerName}`,
-      `Treatment: ${confirmedBooking.items.map((i) => i.name).join(', ')}`,
-      `Jadwal: ${formatDateId(confirmedBooking.scheduleDate)} · ${confirmedBooking.scheduleSlot} WIB`,
-      `Alamat: ${confirmedBooking.address}`,
-      `Jarak: ${confirmedBooking.distanceKm.toFixed(1)} km (${confirmedBooking.distanceMode === 'live_google_maps' ? 'Google Maps' : 'Estimasi Area'})`,
-      confirmedBooking.referralCode
-        ? `Referral: ${confirmedBooking.referralCode} (${confirmedBooking.promoterName})`
-        : '',
-      `Total: ${formatRupiah(confirmedBooking.totalAmount)}`,
-      `Mohon konfirmasi jadwalnya, terima kasih.`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const waText = buildBookingWaMessage(confirmedBooking);
 
     return (
       <div className="editorial-fade-in max-w-3xl mx-auto px-6 sm:px-8 py-16">
@@ -287,6 +340,18 @@ export function BookingView({
                 {confirmedBooking.bookingCode}
               </span>
             </p>
+            {waRedirectState === 'redirecting' && (
+              <p className="inline-flex items-center justify-center gap-2 text-xs font-medium text-[#B6382B] pt-1">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                <span>Mengalihkan otomatis ke WhatsApp Ngilma Fadqia ({ngilmaWhatsapp})...</span>
+              </p>
+            )}
+            {waRedirectState === 'done' && (
+              <p className="text-xs text-[#765546] pt-1">
+                Jika aplikasi WhatsApp belum terbuka otomatis, silakan tekan tombol{' '}
+                <span className="font-semibold text-[#4B2B1E]">Kirim ke WA Ngilma Fadqia</span> di bawah.
+              </p>
+            )}
           </div>
 
           <div className="space-y-3 pt-6 border-t border-[#D8B84E]/40 text-sm">
@@ -353,13 +418,13 @@ export function BookingView({
           <div className="space-y-3 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <a
-                href={buildWhatsappUrl(settings.whatsappNglegok, waText)}
+                href={buildWhatsappUrl(ngilmaWhatsapp, waText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 py-3.5 px-5 text-sm font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] rounded-full transition-colors"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>WA Ngilma Fadqia ({settings.whatsappNglegok})</span>
+                <span>Kirim ke WA Ngilma Fadqia ({ngilmaWhatsapp})</span>
               </a>
               <a
                 href={buildWhatsappUrl(settings.whatsappTalun, waText)}
@@ -374,6 +439,11 @@ export function BookingView({
             <button
               type="button"
               onClick={() => {
+                if (redirectTimerRef.current !== null) {
+                  window.clearTimeout(redirectTimerRef.current);
+                  redirectTimerRef.current = null;
+                }
+                setWaRedirectState('idle');
                 setConfirmedBooking(null);
                 setStep(1);
                 setScheduleSlot('');
@@ -856,11 +926,20 @@ export function BookingView({
                 </div>
               </div>
 
-              {locationResult && !locationResult.inRange && (
+              {locationResult && !locationResult.inRange ? (
                 <div className="p-4 rounded-xl bg-[#FDF2F0] border border-[#B6382B]/35 text-xs text-[#962C21]">
                   Lokasi berada di luar jangkauan otomatis (&gt; {settings.maxDistanceKm} km).
                   Tombol kirim dinonaktifkan; silakan hubungi WhatsApp untuk konsultasi jadwal
                   khusus.
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-[#FFF0E3] border border-[#D8B84E]/50 text-xs text-[#4B2B1E] flex items-start gap-2.5">
+                  <MessageCircle className="w-4 h-4 text-[#B6382B] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Setelah Anda menekan tombol konfirmasi, pesanan otomatis tersimpan dan langsung
+                    mengarahkan ke WhatsApp <span className="font-semibold">Ngilma Fadqia ({ngilmaWhatsapp})</span>{' '}
+                    dengan rincian pesanan siap kirim.
+                  </span>
                 </div>
               )}
             </div>
@@ -900,8 +979,12 @@ export function BookingView({
                 disabled={submitting || !locationResult?.inRange}
                 className="inline-flex items-center gap-2 px-7 py-3 text-xs font-semibold text-white bg-[#B6382B] hover:bg-[#962C21] disabled:opacity-45 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{submitting ? 'Menyimpan...' : 'Kirim Booking'}</span>
+                {submitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>{submitting ? 'Menyimpan...' : 'Konfirmasi & Kirim ke WA'}</span>
               </button>
             )}
           </div>
